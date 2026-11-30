@@ -7,12 +7,12 @@ import { useMockState } from "../mock/useMockState.ts";
 
 type MockTodo = { todoTitle: string; todoCompleted: boolean };
 
-/** モックデータの状態の表示データを、一覧の初期タスクに変換する */
-function toTodos(values: readonly MockTodo[]): Todo[] {
-  return values.map((value, index) => ({
+/** モックデータの状態の行の並び（todos）を、一覧の初期タスクに変換する */
+function toTodos(mockTodos: readonly MockTodo[]): Todo[] {
+  return mockTodos.map((mockTodo, index) => ({
     id: index,
-    todoTitle: value.todoTitle,
-    todoCompleted: value.todoCompleted,
+    todoTitle: mockTodo.todoTitle,
+    todoCompleted: mockTodo.todoCompleted,
   }));
 }
 
@@ -20,14 +20,14 @@ function toTodos(values: readonly MockTodo[]): Todo[] {
 export function TaskListScreen() {
   const mock = useMockState(mockData);
   const [selectedState, setSelectedState] = useState(mock.state);
-  const [todos, setTodos] = useState<Todo[]>(() => toTodos(mock.values));
-  const [nextId, setNextId] = useState(mock.values.length);
+  const [todos, setTodos] = useState<Todo[]>(() => toTodos(mock.values.todos));
+  const [nextId, setNextId] = useState(mock.values.todos.length);
 
   // 評価者がモックの状態を切り替えたら、その状態の表示データで一覧をやり直す
   if (selectedState !== mock.state) {
     setSelectedState(mock.state);
-    setTodos(toTodos(mock.values));
-    setNextId(mock.values.length);
+    setTodos(toTodos(mock.values.todos));
+    setNextId(mock.values.todos.length);
   }
 
   function handleAdd(todoTitle: string) {

@@ -3,6 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { TaskListScreen } from "./SCR-1.tsx";
 
+/** 未完了のタスクが 3 件ある状態の名前 */
+const THREE_TODOS = "未完了のタスクが 3 件ある";
+/** タスクが 1 件も無い状態の名前 */
+const NO_TODOS = "タスクなし";
+
 /** タスク名から、その行（li）を取り出す */
 function rowOf(todoTitle: string): HTMLElement {
   const row = screen.getByText(todoTitle).closest("li");
@@ -21,7 +26,7 @@ describe("SCR-1 タスク一覧", () => {
   it("US-1-AC1: 登録済みのタスクが一覧に表示される", async () => {
     const user = userEvent.setup();
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), "allUncompleted");
+    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText("牛乳を買う")).toBeDefined();
     expect(screen.getByText("部屋を片付ける")).toBeDefined();
@@ -31,14 +36,14 @@ describe("SCR-1 タスク一覧", () => {
   it("US-1-AC2: タスクが 1 件も無いときの一覧", async () => {
     const user = userEvent.setup();
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), "noTodos");
+    await user.selectOptions(screen.getByLabelText("モックの状態"), NO_TODOS);
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
   it("US-2-AC1: 入力したタスクを追加する", async () => {
     const user = userEvent.setup();
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), "allUncompleted");
+    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
     await user.type(screen.getByLabelText("タスク名"), "ゴミを出す");
     await user.click(screen.getByRole("button", { name: "追加" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
@@ -48,7 +53,7 @@ describe("SCR-1 タスク一覧", () => {
   it("US-2-AC2: タスク名が空のまま追加しようとする", async () => {
     const user = userEvent.setup();
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), "allUncompleted");
+    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
     await user.click(screen.getByRole("button", { name: "追加" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
@@ -56,7 +61,7 @@ describe("SCR-1 タスク一覧", () => {
   it("US-3-AC1: 未完了のタスクを完了にする", async () => {
     const user = userEvent.setup();
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), "allUncompleted");
+    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
     expect(completedOf("牛乳を買う")).toBe(false);
     await user.click(screen.getByRole("checkbox", { name: "牛乳を買う" }));
     expect(completedOf("牛乳を買う")).toBe(true);
@@ -65,7 +70,7 @@ describe("SCR-1 タスク一覧", () => {
   it("US-3-AC2: 複数のタスクのうち 1 件だけ完了にする", async () => {
     const user = userEvent.setup();
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), "allUncompleted");
+    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
     await user.click(screen.getByRole("checkbox", { name: "牛乳を買う" }));
     expect(completedOf("牛乳を買う")).toBe(true);
     expect(completedOf("部屋を片付ける")).toBe(false);
@@ -75,25 +80,16 @@ describe("SCR-1 タスク一覧", () => {
   it("US-4-AC1: タスクを削除する", async () => {
     const user = userEvent.setup();
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), "allUncompleted");
+    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
     await user.click(within(rowOf("牛乳を買う")).getByRole("button", { name: "削除" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
     expect(screen.queryByText("牛乳を買う")).toBeNull();
   });
 
-  it("someCompleted の状態を選ぶと、完了と未完了が混在して表示される", async () => {
-    const user = userEvent.setup();
-    render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), "someCompleted");
-    expect(completedOf("牛乳を買う")).toBe(true);
-    expect(completedOf("部屋を片付ける")).toBe(false);
-    expect(completedOf("本を返す")).toBe(false);
-  });
-
   it("US-4-AC2: 複数のタスクのうち 1 件だけ削除する", async () => {
     const user = userEvent.setup();
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), "allUncompleted");
+    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
     await user.click(within(rowOf("牛乳を買う")).getByRole("button", { name: "削除" }));
     expect(screen.queryByText("牛乳を買う")).toBeNull();
     expect(screen.getByText("部屋を片付ける")).toBeDefined();
