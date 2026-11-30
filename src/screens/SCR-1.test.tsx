@@ -28,8 +28,10 @@ describe("SCR-1 タスク一覧", () => {
     expect(screen.getByText("本を返す")).toBeDefined();
   });
 
-  it("US-1-AC2: タスクが 1 件も無いときの一覧", () => {
+  it("US-1-AC2: タスクが 1 件も無いときの一覧", async () => {
+    const user = userEvent.setup();
     render(<TaskListScreen />);
+    await user.selectOptions(screen.getByLabelText("モックの状態"), "noTodos");
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
@@ -77,6 +79,15 @@ describe("SCR-1 タスク一覧", () => {
     await user.click(within(rowOf("牛乳を買う")).getByRole("button", { name: "削除" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
     expect(screen.queryByText("牛乳を買う")).toBeNull();
+  });
+
+  it("someCompleted の状態を選ぶと、完了と未完了が混在して表示される", async () => {
+    const user = userEvent.setup();
+    render(<TaskListScreen />);
+    await user.selectOptions(screen.getByLabelText("モックの状態"), "someCompleted");
+    expect(completedOf("牛乳を買う")).toBe(true);
+    expect(completedOf("部屋を片付ける")).toBe(false);
+    expect(completedOf("本を返す")).toBe(false);
   });
 
   it("US-4-AC2: 複数のタスクのうち 1 件だけ削除する", async () => {
