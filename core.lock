@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "type": "fe",
-  "source": "git@github.com:k3-ccsdd-ecosystem/core.git",
+  "source": "https://github.com/k3-ccsdd-ecosystem/core",
   "ref": "main",
-  "commit": "ddf61447c8d32f368648c58e1798acb61e36a2f9",
-  "syncedAt": "2026-11-29T19:01:40.693Z",
+  "commit": "90966ba3a41b3a482ca145e4be1932864055889d",
+  "syncedAt": "2026-11-30T00:03:38.685Z",
   "files": [
     {
       "path": ".ccsdd/docs/gates.md",
       "source": "docs/gates.md",
-      "sha256": "60d3a7bead282381db5244561c5f189949e88d0b5f231c28ee84675df874af39"
+      "sha256": "030f60349958d1d9480408054bdd34b3b78a72a69ed1b73f411435da704d3682"
     },
     {
       "path": ".ccsdd/docs/ids.md",
       "source": "docs/ids.md",
-      "sha256": "6c056f80934621109b1b696c7674107ea1ecd5b57a2fd04f3e80b6c05c77c3aa"
+      "sha256": "ec3f5bc3e0cded16ccac23caf112add75d90ff490ed0481f24ad83d45b603b8d"
     },
     {
       "path": ".ccsdd/docs/plan-path-criteria.md",
@@ -24,32 +24,32 @@
     {
       "path": ".ccsdd/docs/stages/stage-01.md",
       "source": "docs/stages/stage-01.md",
-      "sha256": "ce5921c0f0c651ce47e94fb24d8d4f4847f48a55b95d9c5b1f1e533d7e6846e3"
+      "sha256": "4486a5110d5ce132b834444a5c3ed9e8ac1a2480a6f0b491a037c6492a2360b4"
     },
     {
       "path": ".ccsdd/docs/stages/stage-02.md",
       "source": "docs/stages/stage-02.md",
-      "sha256": "61d2b66888af2a291a801099d6e62cd87835a1bef7522233fe428b1629b2cfb6"
+      "sha256": "a7c21308117eedae1fa13f9c471ccb707414672a95e9818e0a065d7ace918440"
     },
     {
       "path": ".ccsdd/docs/stages/stage-03.md",
       "source": "docs/stages/stage-03.md",
-      "sha256": "232d76cca393ed39c31993760cae4f95c592ff8c6fbda62df47a0fd6e40ad1c4"
+      "sha256": "b6dadf9ea5dab68d752cf25e71d97c6e2eb2e00a75472f2971bfd63d0e028fe0"
     },
     {
       "path": ".ccsdd/docs/stages/stage-04.md",
       "source": "docs/stages/stage-04.md",
-      "sha256": "1ecef8134bac90c1dfee374cc22abb2cc4fd2fe7e086d7462e4e5deb25a0c483"
+      "sha256": "37bfbefaff641709a1773dab956f8a8d2728e283a9f403846d4ed2ef053efc1b"
     },
     {
       "path": ".ccsdd/docs/stages/stage-05.md",
       "source": "docs/stages/stage-05.md",
-      "sha256": "e4c1d5f91b3bc5c170ce5eb06b8fae046801bc505ed781eb23c8984ee0492a8a"
+      "sha256": "0de7eaab78cbda7c170a6bac871ab4201020f9adb0d3b6ec4607a5cd23453eef"
     },
     {
       "path": ".ccsdd/docs/stages/stage-06.md",
       "source": "docs/stages/stage-06.md",
-      "sha256": "b9f0c1d35c643849d6d8cb3868b50c1054662c283abeb4d25cf7ef4b8285a489"
+      "sha256": "0d5cea7cc561061d94763c3f49eccbaabfb75c91c9035c85cd72e3287f098501"
     },
     {
       "path": ".ccsdd/gate-checker/dist/gate-check.mjs",
