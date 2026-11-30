@@ -1,4 +1,3 @@
-import { useState } from "react";
 import mockData from "../../docs/03-ui/mock-data/SCR-1.json";
 import { TodoForm } from "../components/TodoForm.tsx";
 import { type Todo, TodoList } from "../components/TodoList.tsx";
@@ -7,40 +6,32 @@ import { useMockState } from "../mock/useMockState.ts";
 
 type MockTodo = { todoTitle: string; todoCompleted: boolean };
 
-/** モックデータの状態の行の並び（todos）を、一覧の初期タスクに変換する */
-function toTodos(mockTodos: readonly MockTodo[]): Todo[] {
-  return mockTodos.map((mockTodo, index) => ({
-    id: index,
-    todoTitle: mockTodo.todoTitle,
-    todoCompleted: mockTodo.todoCompleted,
-  }));
-}
-
 /** SCR-1 タスク一覧。登録済みのタスクの一覧表示と、タスクの追加・完了・削除を行う */
 export function TaskListScreen() {
   const mock = useMockState(mockData);
-  const [selectedState, setSelectedState] = useState(mock.state);
-  const [todos, setTodos] = useState<Todo[]>(() => toTodos(mock.values.todos));
-  const [nextId, setNextId] = useState(mock.values.todos.length);
-
-  // 評価者がモックの状態を切り替えたら、その状態の表示データで一覧をやり直す
-  if (selectedState !== mock.state) {
-    setSelectedState(mock.state);
-    setTodos(toTodos(mock.values.todos));
-    setNextId(mock.values.todos.length);
-  }
+  // values は選んだ状態の表示データの写し。操作は setValues で values の行の並び（todos）を変える
+  const mockTodos: readonly MockTodo[] = mock.values.todos;
+  // 一覧に渡す行。id は行の位置から作る一覧内の一時的なキー（モックデータには無い）
+  const todos: Todo[] = mockTodos.map((todo, index) => ({
+    id: index,
+    todoTitle: todo.todoTitle,
+    todoCompleted: todo.todoCompleted,
+  }));
 
   function handleAdd(todoTitle: string) {
-    setTodos([...todos, { id: nextId, todoTitle, todoCompleted: false }]);
-    setNextId(nextId + 1);
+    mock.setValues({ todos: [...mockTodos, { todoTitle, todoCompleted: false }] });
   }
 
   function handleComplete(id: number) {
-    setTodos(todos.map((todo) => (todo.id === id ? { ...todo, todoCompleted: true } : todo)));
+    mock.setValues({
+      todos: mockTodos.map((todo, index) =>
+        index === id ? { ...todo, todoCompleted: true } : todo,
+      ),
+    });
   }
 
   function handleDelete(id: number) {
-    setTodos(todos.filter((todo) => todo.id !== id));
+    mock.setValues({ todos: mockTodos.filter((_, index) => index !== id) });
   }
 
   return (
