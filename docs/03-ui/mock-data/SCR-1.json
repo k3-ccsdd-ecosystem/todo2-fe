@@ -2,16 +2,15 @@
   "screen": "SCR-1",
   "sources": ["docs/03-ui/screens/SCR-1.md"],
   "states": {
-    "noTodos": [],
-    "allUncompleted": [
-      { "todoTitle": "牛乳を買う", "todoCompleted": false },
-      { "todoTitle": "部屋を片付ける", "todoCompleted": false },
-      { "todoTitle": "本を返す", "todoCompleted": false }
-    ],
-    "someCompleted": [
-      { "todoTitle": "牛乳を買う", "todoCompleted": true },
-      { "todoTitle": "部屋を片付ける", "todoCompleted": false },
-      { "todoTitle": "本を返す", "todoCompleted": false }
-    ]
+    "タスクなし": {
+      "todos": []
+    },
+    "未完了のタスクが 3 件ある": {
+      "todos": [
+        { "todoTitle": "牛乳を買う", "todoCompleted": false },
+        { "todoTitle": "部屋を片付ける", "todoCompleted": false },
+        { "todoTitle": "本を返す", "todoCompleted": false }
+      ]
+    }
   }
 }
