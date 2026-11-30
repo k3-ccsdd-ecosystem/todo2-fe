@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-/** 画面の状態ごとの表示データ（キーは画面仕様の状態、値は表示データの識別名と値） */
-export type MockStates = Record<string, Record<string, unknown>>;
+/** 画面の状態ごとの表示データ（キーは画面仕様の状態、値はその状態の表示データ。オブジェクトでも一覧でもよい） */
+export type MockStates = Record<string, unknown>;
 
 /** モックデータ（docs/03-ui/mock-data/SCR-<n>.json）の形 */
 export type MockData<States extends MockStates> = {
