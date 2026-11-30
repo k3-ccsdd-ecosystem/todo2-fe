@@ -1,100 +1,48 @@
-# template-fe
+# todo2-fe
 
-CCSDD エコシステム（Claude Code を前提にしたスペック駆動開発）の fe リポジトリの雛形。GitHub のテンプレートとして製品の fe リポジトリ（例: `todo-fe`）を作り、段階 3（UI 設計・モック）と段階 6（FE 接続・結合）を `claude -p` で進める。[core](https://github.com/k3-ccsdd-ecosystem/core) の配布物（`.ccsdd/`、`.claude/`、`core.lock`）、構成規約（`CLAUDE.md`）、アプリの骨組み（React + Vite + TypeScript）、依存とビルド・試験・lint の設定、成果物ディレクトリ、CI、ruleset の定義を持つ。
-
-製品リポジトリでは、この README を製品の README に書き換え、`docs/decisions-local.md` を消す（1 節の 5）。
+簡易 ToDo アプリ（個人の利用者が、タスクの追加・完了・削除・一覧の 4 機能で自分 1 人分のタスクをブラウザから管理する）の fe リポジトリ。CCSDD エコシステム（Claude Code を前提にしたスペック駆動開発）の段階 3（UI 設計・モック）と段階 6（FE 接続・結合）の成果物、判定記録、コードを置く。[template-fe](https://github.com/k3-ccsdd-ecosystem/template-fe) から作り、[core](https://github.com/k3-ccsdd-ecosystem/core) の配布物（`.ccsdd/`、`.claude/`、`core.lock`）を持つ。入力の spec リポジトリは [todo2-spec](https://github.com/k3-ccsdd-ecosystem/todo2-spec)。
 
 この README の構成:
 
-1. 製品リポジトリの作り方
+1. 依存の導入、起動、段階の進め方
 2. ディレクトリとファイル
 3. CI と ruleset
 4. core への追従
 5. ライセンス
 
-段階の進め方と判定は `.ccsdd/docs/` にある（段階ごとの小項目は [`stages/`](./.ccsdd/docs/stages/)、判定の流れと完了条件は [`gates.md`](./.ccsdd/docs/gates.md)、ID は [`ids.md`](./.ccsdd/docs/ids.md)）。コードの置き場、書き方、コマンド、BE と組み合わせる起動の形は [CLAUDE.md](./CLAUDE.md)（構成規約）。雛形で置いた暫定の決定は [docs/decisions-local.md](./docs/decisions-local.md)（TF 系）。
+段階の進め方と判定は `.ccsdd/docs/` にある（段階ごとの小項目は [`stages/`](./.ccsdd/docs/stages/)、判定の流れと完了条件は [`gates.md`](./.ccsdd/docs/gates.md)、ID は [`ids.md`](./.ccsdd/docs/ids.md)）。コードの置き場、書き方、コマンド、BE と組み合わせる起動の形は [CLAUDE.md](./CLAUDE.md)（構成規約）。雛形で置いた暫定の決定（TF 系）は template-fe の [docs/decisions-local.md](https://github.com/k3-ccsdd-ecosystem/template-fe/blob/main/docs/decisions-local.md)。
 
-## 1. 製品リポジトリの作り方
+## 1. 依存の導入、起動、段階の進め方
 
-段階 3 の小項目 3-1 に当たり、人が行う。spec の GATE-2 の PR がマージされてから始める。前提は git、gh（組織の管理者で認証済み）、Node.js 24（24.15 以上）、Claude Code。core を配り直すときは core のクローンも使う（4 節）。
+前提は git、gh（認証済み）、Node.js 24（24.15 以上）、Claude Code。
 
-1. GitHub のテンプレートからリポジトリを作り、clone してそのルートに移る。組織が Free プランなら、ruleset を使うために公開リポジトリにする（D12）:
-
-   ```bash
-   gh repo create <組織>/<製品>-fe --template k3-ccsdd-ecosystem/template-fe --public --clone
-   cd <製品>-fe
-   ```
-
-2. 3-1 の仕上げに使う作業ブランチ `init/<製品>-fe` を、リモートの main から作る（TF16）:
-
-   ```bash
-   git fetch origin main
-   git switch --no-track -c init/<製品>-fe origin/main
-   ```
-
-3. 雛形の main に合わせる。作ったリポジトリは作った時点の雛形の写しで、その後の雛形の更新（ci.yml、ruleset の定義、README など）は `core.lock` では分からない。差が無ければ次へ進む:
-
-   ```bash
-   git fetch https://github.com/k3-ccsdd-ecosystem/template-fe main
-   git diff --stat HEAD FETCH_HEAD                         # 何も出なければ差は無い
-   git restore --source=FETCH_HEAD --staged --worktree .   # 差があれば、この行と次の行で雛形の main に合わせる
-   git commit -m "chore: 雛形 template-fe の main（$(git rev-parse --short FETCH_HEAD)）に合わせる"
-   ```
-
-4. ruleset とマージ後のブランチの自動削除を適用する。テンプレートからの作成でコピーされるのはファイルで、ruleset とリポジトリの設定（`delete_branch_on_merge`）は引き継がれない。作ったリポジトリのルートで実行する:
-
-   ```bash
-   gh api -X POST repos/<組織>/<製品>-fe/rulesets --input .github/rulesets/main.json
-   gh api -X POST repos/<組織>/<製品>-fe/rulesets --input .github/rulesets/stage.json
-   gh api repos/<組織>/<製品>-fe/rulesets --jq '.[].name'   # main と stage が出る
-   gh api -X PATCH repos/<組織>/<製品>-fe -F delete_branch_on_merge=true --jq .delete_branch_on_merge   # true が出る
-   ```
-
-5. 雛形から複製された LICENSE と docs/decisions-local.md を消し（`git rm LICENSE docs/decisions-local.md`）、README.md を製品の README に書き換える
-6. 雛形の core が最新かを確かめる。2 つのコミットが違えば core が雛形より新しいので、4 節の 2・3 の手順で core の main を配り直す（TF27）:
-
-   ```bash
-   grep '"commit"' core.lock
-   git ls-remote https://github.com/k3-ccsdd-ecosystem/core refs/heads/main
-   ```
-
-7. 依存と、E2E に使うブラウザ（Chromium）を入れる:
+1. 依存と、E2E に使うブラウザ（Chromium）を入れる:
 
    ```bash
    npm ci
    npx playwright install chromium
    ```
 
-8. 作った直後の状態を確かめる。`npm run e2e` と `npm run generate:api` は、段階 6 の入力記録が無いため、実行しない旨を表示して終わる（終了コード 0）のが正しい。gate-check は、段階 3 の成果物が無いため不合格（終了コード 1）になるのが正しい:
+2. ローカルで起動する。BE と組み合わせる形は [CLAUDE.md](./CLAUDE.md) の 6 節:
 
    ```bash
-   npm run lint && npm run typecheck && npm test && npm run build
-   npm run e2e
-   npm run generate:api
-   npm run dev   # http://localhost:5173 で空の画面を表示する。Ctrl+C で止める
-   node .ccsdd/gate-checker/dist/gate-check.mjs --stage 3 --root . --no-write
-   CCSDD_DRY_RUN=1 bash .ccsdd/scripts/run-stage.sh 3 3-2 "<組織>/<製品>-spec"   # 起動するコマンドを表示する
+   npm run dev   # http://localhost:5173
    ```
 
-9. 変更をコミットして push し、PR を作る。CI（3 節の表の「その他の PR」の列）の合格を確かめてマージする
-10. ローカルの main に切り替えて最新にし、2 の作業ブランチを消す（`git switch main` → `git pull --ff-only origin main` → `git branch -D init/<製品>-fe`）
-11. 段階 3 を起動する: `bash .ccsdd/scripts/run-stage.sh 3 3-2 "<組織>/<製品>-spec"`。小項目の順序と引数は [`.ccsdd/docs/stages/stage-03.md`](./.ccsdd/docs/stages/stage-03.md#2-作業の進め方) の 2 節
+3. 段階を進める。起動の前にローカルの main を最新にする:
 
-- 1: この手順は template-fe の main の README で読む。作ったリポジトリの README は作った時点の写しで、古いことがある
-- 2: `stage-<n>` と `issue-<n>` は使わない。段階の作業ブランチと実装ブランチの名前で、ruleset `stage` の対象になり、CI がそれぞれ判定の PR と実装の PR として検査する（3 節）
-- 3: `git restore --source` は、雛形の main に無いファイルを消して、雛形の main と同じ内容にする
-- 5: 製品リポジトリは LICENSE を置かない（全権利保留。D26）。README.md と docs/decisions-local.md は雛形の説明。製品の README は、この README を次のように書き換えて作る:
-  - 冒頭: 製品名と 1 文の説明。雛形の暫定決定は template-fe の `docs/decisions-local.md` へのリンクにする
-  - 1 節: 依存の導入（この節の 7）、ローカルでの起動（`npm run dev`。BE と組み合わせる形は `CLAUDE.md` の 6 節）、段階の進め方（この節の 10・11）
-  - 2〜5 節: 2 節の表から `docs/decisions-local.md` と `LICENSE` の行を除き、4 節の手順は template-fe の README へのリンクにし、5 節は LICENSE を置かないことだけにする
-- 7: ブラウザは利用者ごとの置き場（Windows は `%LOCALAPPDATA%\ms-playwright`）に入る。Linux では、ブラウザが要るライブラリも `npx playwright install --with-deps chromium` で入れる（管理者の権限が要る）
-- 8: `--no-write` を外すと `gates/gate-3.result.json` が書かれる。この結果はコミットしない
-- 9: PR のタイトルは、ID の無い PR の形（`<type>: <要約>`。[`.claude/rules/git-issue-pr.md`](./.claude/rules/git-issue-pr.md)）
-- 10: `run-stage.sh` は作業ツリーの `.claude/` の設定と skill で起動する。作業ブランチは、squash merge だと `git branch -d` では消えない（not fully merged）ため `-D` で消す。リモートの作業ブランチは自動削除で消え、その追跡ブランチは `git fetch --prune` で消える
+   ```bash
+   git switch main
+   git pull --ff-only origin main
+   bash .ccsdd/scripts/run-stage.sh 3 3-2 "k3-ccsdd-ecosystem/todo2-spec"
+   ```
+
+- 1: ブラウザは利用者ごとの置き場（Windows は `%LOCALAPPDATA%\ms-playwright`）に入る。Linux では、ブラウザが要るライブラリも `npx playwright install --with-deps chromium` で入れる（管理者の権限が要る）
+- 3: 小項目の順序と引数は [`.ccsdd/docs/stages/stage-03.md`](./.ccsdd/docs/stages/stage-03.md#2-作業の進め方) の 2 節。`run-stage.sh` は作業ツリーの `.claude/` の設定と skill で起動する
 
 ## 2. ディレクトリとファイル
 
-配置の意味は [core の README の「構成」](https://github.com/k3-ccsdd-ecosystem/core#構成)と、この雛形の `CLAUDE.md` の 2 節にある。この表は変更のしかたを示す。
+配置の意味は [core の README の「構成」](https://github.com/k3-ccsdd-ecosystem/core#構成)と、`CLAUDE.md` の 2 節にある。この表は変更のしかたを示す。
 
 | パス | 中身 | 変更のしかた |
 |---|---|---|
@@ -111,10 +59,8 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 | `scripts/` | E2E と API の型の生成のコマンド | 雛形に合わせる |
 | `.github/workflows/` | CI | 雛形に合わせる |
 | `.github/rulesets/` | ruleset の定義 | 雛形に合わせる |
-| `docs/decisions-local.md` | 雛形の暫定決定 | 製品リポジトリでは消す |
-| `LICENSE` | 雛形のライセンス（MIT） | 製品リポジトリでは消す |
 
-- `.ccsdd/`、`.claude/`、`core.lock` は core から配る。CI が手の変更を検出する（3 節）。直したい点は core へ Issue か PR を出す（D5）
+- `.ccsdd/`、`.claude/`、`core.lock` は core から配る。CI が手の変更を検出する（3 節）。直したい点は core へ Issue か PR を出す
 - `src/` の骨組みは、空の画面（`App.tsx`）、設定値（`config.ts`）、モックデータの状態の選択（`mock/`）
 - `.gitignore` で、依存とビルド・E2E の出力、入力の取り出し先（`.ccsdd/inputs/`）、実行記録（`.ccsdd/runs/`）、秘密情報（`.env` 系）をコミットから外す
 - 各ディレクトリの `.gitkeep` は、空のディレクトリを git に残すための空ファイル
@@ -144,7 +90,7 @@ PR の種類（[`gates.md`](./.ccsdd/docs/gates.md) の 1 節）ごとに動く 
 | `code-check` | ○ | ○ | ○ | ○ |
 | `e2e` | ○ | ○ | ○ | ○ |
 
-- PR の種類: 実装の PR は `issue-<番号>` から、判定の PR は `stage-<n>` から、その他の PR（初期化の `init/<製品>-fe`、core への追従など）はそれ以外のブランチから出る
+- PR の種類: 実装の PR は `issue-<番号>` から、判定の PR は `stage-<n>` から、その他の PR（初期化の `init/todo2-fe`、core への追従など）はそれ以外のブランチから出る
 - `core-lock`: `core.lock` の `commit` の core を取得し、その `scripts/sync-core.sh --check --type fe` で、`.ccsdd/` と `.claude/` の配布物（`runs/` と `inputs/` を除く）を `core.lock` と照合する
 - `gate-check`: 判定記録 `gates/gate-<n>.md` がある段階と、判定の PR ならその段階 n で、`node .ccsdd/gate-checker/dist/gate-check.mjs --stage <n> --root . --record --no-write` を実行する。どちらも無ければ検査しない。入力記録の固定先は、認証情報なしで `https://github.com/<リポジトリ>.git` から取得する（TF19）
 - `stage-issues`: ラベル `stage-<n>` の開いている Issue が 0 件であることを確かめる
@@ -159,18 +105,8 @@ PR の種類（[`gates.md`](./.ccsdd/docs/gates.md) の 1 節）ごとに動く 
 
 ## 4. core への追従
 
-core を更新したら、製品リポジトリごとに配り直す。雛形を更新しても、既に作った製品リポジトリには届かない。
-
-1. 製品リポジトリで、リモートの main から作業ブランチを作る（例: `git fetch origin main` → `git switch --no-track -c chore/sync-core origin/main`）
-2. core のクローンを main の最新にし（`git switch main` → `git pull --ff-only origin main`）、`scripts/sync-core.sh --target <製品リポジトリのパス>` を実行する。種類（fe）は `core.lock` から読む。オプションと再実行の挙動は [core の README の「配布」](https://github.com/k3-ccsdd-ecosystem/core#配布)
-3. 製品リポジトリで `git add .ccsdd .claude core.lock` を実行してから、core のクローンで `scripts/sync-core.sh --target <製品リポジトリのパス> --check` を実行し、不一致が 0 件であることを確かめる
-4. 変更をコミットし、PR を作ってマージする（main は PR 必須）
-
-- sync-core が配るのは `.ccsdd/`、`.claude/`、`core.lock` だけ。`CLAUDE.md`、依存とビルド・試験の設定、`scripts/`、`.github/workflows/`、`.github/rulesets/` は雛形の変更を手で写す
-- 3: `--check` は、git の index に無い配布物を不一致にする（コミットに入らないため）
-- `core-lock` は `core.lock` の版の sync-core で照合する。ci.yml は、core を雛形と同じ版以降に配り直してから写す
-- 雛形（template-fe）自身も同じ手順で更新する
+core を更新したら、このリポジトリに配り直す。手順は [template-fe の README の「core への追従」](https://github.com/k3-ccsdd-ecosystem/template-fe#4-core-への追従)。
 
 ## 5. ライセンス
 
-この雛形の [LICENSE](./LICENSE)（MIT、`Copyright (c) 2026 k3-ccsdd-ecosystem`）は雛形のファイルに適用される。製品リポジトリは LICENSE を置かない（全権利保留。D26）。テンプレートから作ると LICENSE もコピーされるので、1 節の 5 で消す。
+LICENSE を置かない（全権利保留）。
