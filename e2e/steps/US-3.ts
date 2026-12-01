@@ -21,7 +21,7 @@ When("そのタスクを完了にする", async ({ page, world }) => {
     .getByRole("listitem")
     .filter({ hasText: world.targetTitle })
     .getByRole("checkbox")
-    .check();
+    .click();
 });
 
 When("そのうち 1 件を完了にする", async ({ page, world }) => {
@@ -31,7 +31,7 @@ When("そのうち 1 件を完了にする", async ({ page, world }) => {
     .getByRole("listitem")
     .filter({ hasText: world.targetTitle })
     .getByRole("checkbox")
-    .check();
+    .click();
 });
 
 Then("一覧でそのタスクが完了の状態になる", async ({ page, world }) => {
