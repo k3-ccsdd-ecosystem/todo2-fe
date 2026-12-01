@@ -170,6 +170,16 @@ describe("SCR-1 タスク一覧", () => {
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
+  it("API-1: 一覧の取得がエラー応答のときエラーを表示する", async () => {
+    stubApi({
+      "GET /todos": () =>
+        Response.json({ code: "SERVER_ERROR", message: "サーバのエラー" }, { status: 500 }),
+    });
+    render(<TaskListScreen />);
+    expect((await screen.findByRole("alert")).textContent).toBe("通信に失敗しました");
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+
   it("API-2: 作成の入力検証の違反の応答を表示する", async () => {
     const user = userEvent.setup();
     stubApi({
