@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "gate-checker",
+    "version": "0.1.0"
+  },
+  "stage": 3,
+  "gate": "GATE-3",
+  "title": "モック承認",
+  "mode": "artifacts",
+  "checkedAt": "2026-12-01T07:32:46.890Z",
+  "commit": "173fc1fcf19d5ca1b80bb76b999c231f22e8d032",
+  "dirty": false,
+  "rules": "stage-3.json",
+  "passed": true,
+  "artifactsPassed": true,
+  "decision": null,
+  "summary": {
+    "checks": 15,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "checks": [
+    {
+      "id": "inputs:3-2",
+      "title": "3-2 入力記録",
+      "subitem": "3-2",
+      "target": "docs/03-ui/inputs.md",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "artifact:screens",
+      "title": "3-3 画面仕様",
+      "subitem": "3-3",
+      "target": "docs/03-ui/screens/*.md",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "artifact:components",
+      "title": "3-4 コンポーネント一覧",
+      "subitem": "3-4",
+      "target": "docs/03-ui/components.md",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "json:mock-data",
+      "title": "3-6 モックデータ",
+      "subitem": "3-6",
+      "target": "docs/03-ui/mock-data/*.json",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "artifact:evaluation",
+      "title": "3-8 評価結果",
+      "subitem": "3-8",
+      "target": "docs/03-ui/evaluation.md",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "artifact:data-requirements",
+      "title": "3-9 データ要求一覧",
+      "subitem": "3-9",
+      "target": "docs/03-ui/data-requirements.md",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "ids:format",
+      "title": "ID の形式",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "ids:duplicate",
+      "title": "ID の重複",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "ids:unresolved",
+      "title": "ID 参照の解決",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "coverage:mvp-screen-spec",
+      "title": "全 MVP 画面に画面仕様",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "coverage:mvp-ac-spec",
+      "title": "全 MVP 受け入れ条件が画面仕様にある",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "coverage:mvp-screen-component",
+      "title": "全 MVP 画面にコンポーネント",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "coverage:mvp-screen-mock",
+      "title": "全 MVP 画面にモックデータ",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "coverage:mvp-ac-evaluation",
+      "title": "全 MVP 受け入れ条件を評価",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "coverage:mvp-screen-drq",
+      "title": "全 MVP 画面にデータ要求",
+      "status": "pass",
+      "findings": []
+    }
+  ],
+  "ids": {
+    "DRQ": [
+      "DRQ-1",
+      "DRQ-2",
+      "DRQ-3",
+      "DRQ-4"
+    ]
+  }
+}
