@@ -8,9 +8,11 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:api": "vite --mode api",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "biome check .",
+    "lint": "biome check . && node scripts/check-design-values.ts",
+    "check:design": "node scripts/check-design-values.ts",
     "format": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
