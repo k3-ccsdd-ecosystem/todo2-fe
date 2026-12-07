@@ -1,12 +1,65 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { TaskListScreen } from "./SCR-1.tsx";
 
-/** 未完了のタスクが 3 件ある状態の名前 */
-const THREE_TODOS = "未完了のタスクが 3 件ある";
-/** タスクが 1 件も無い状態の名前 */
-const NO_TODOS = "タスクなし";
+type ApiTodo = { todoId: number; todoTitle: string; todoCompleted: boolean };
+
+/** 未完了のタスクが 3 件ある初期応答（API-1 GET /todos） */
+const THREE_TODOS: readonly ApiTodo[] = [
+  { todoId: 1, todoTitle: "牛乳を買う", todoCompleted: false },
+  { todoId: 2, todoTitle: "部屋を片付ける", todoCompleted: false },
+  { todoId: 3, todoTitle: "本を返す", todoCompleted: false },
+];
+
+type Handler = (request: Request, body: unknown) => Response | Promise<Response>;
+
+/** メソッドとパスから、routes のキーを作る（/todos/1 は /todos/:id にまとめる） */
+function routeKey(method: string, pathname: string): string {
+  return `${method} ${pathname.replace(/\/todos\/\d+$/, "/todos/:id")}`;
+}
+
+/** パス末尾の todoId を読む */
+function pathId(request: Request): number {
+  return Number(new URL(request.url).pathname.split("/").pop());
+}
+
+/** メソッドとパスの組み合わせごとに応答を返す fetch を stub する */
+function stubApi(routes: Record<string, Handler>) {
+  const fetchMock = vi.fn(async (request: Request) => {
+    const key = routeKey(request.method, new URL(request.url).pathname);
+    const handler = routes[key];
+    if (handler === undefined) {
+      throw new Error(`未定義のルート: ${key}`);
+    }
+    const body =
+      request.method === "GET" || request.method === "DELETE" ? undefined : await request.json();
+    return handler(request, body);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+/** 初期の 3 件を返し、追加・完了・削除に成功で応答するルート */
+function happyRoutes(): Record<string, Handler> {
+  return {
+    "GET /todos": () => Response.json(THREE_TODOS, { status: 200 }),
+    "POST /todos": (_request, body) =>
+      Response.json(
+        { todoId: 4, todoTitle: (body as { todoTitle: string }).todoTitle, todoCompleted: false },
+        { status: 201 },
+      ),
+    "PATCH /todos/:id": (request, body) => {
+      const id = pathId(request);
+      const base = THREE_TODOS.find((todo) => todo.todoId === id);
+      return Response.json(
+        { ...base, todoCompleted: (body as { todoCompleted: boolean }).todoCompleted },
+        { status: 200 },
+      );
+    },
+    "DELETE /todos/:id": () => new Response(null, { status: 204 }),
+  };
+}
 
 /** タスク名から、その行（li）を取り出す */
 function rowOf(todoTitle: string): HTMLElement {
@@ -22,77 +75,160 @@ function completedOf(todoTitle: string): boolean {
   return (screen.getByRole("checkbox", { name: todoTitle }) as HTMLInputElement).checked;
 }
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe("SCR-1 タスク一覧", () => {
   it("US-1-AC1: 登録済みのタスクが一覧に表示される", async () => {
-    const user = userEvent.setup();
+    stubApi(happyRoutes());
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
+    await screen.findByText("牛乳を買う");
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
-    expect(screen.getByText("牛乳を買う")).toBeDefined();
     expect(screen.getByText("部屋を片付ける")).toBeDefined();
     expect(screen.getByText("本を返す")).toBeDefined();
   });
 
   it("US-1-AC2: タスクが 1 件も無いときの一覧", async () => {
-    const user = userEvent.setup();
+    const fetchMock = stubApi({ "GET /todos": () => Response.json([], { status: 200 }) });
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), NO_TODOS);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
   it("US-2-AC1: 入力したタスクを追加する", async () => {
     const user = userEvent.setup();
+    stubApi(happyRoutes());
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
+    await screen.findByText("牛乳を買う");
     await user.type(screen.getByLabelText("タスク名"), "ゴミを出す");
     await user.click(screen.getByRole("button", { name: "追加" }));
+    await screen.findByText("ゴミを出す");
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
-    expect(screen.getByText("ゴミを出す")).toBeDefined();
   });
 
   it("US-2-AC2: タスク名が空のまま追加しようとする", async () => {
     const user = userEvent.setup();
+    const fetchMock = stubApi(happyRoutes());
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
+    await screen.findByText("牛乳を買う");
     await user.click(screen.getByRole("button", { name: "追加" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("US-3-AC1: 未完了のタスクを完了にする", async () => {
     const user = userEvent.setup();
+    stubApi(happyRoutes());
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
+    await screen.findByText("牛乳を買う");
     expect(completedOf("牛乳を買う")).toBe(false);
     await user.click(screen.getByRole("checkbox", { name: "牛乳を買う" }));
-    expect(completedOf("牛乳を買う")).toBe(true);
+    await waitFor(() => expect(completedOf("牛乳を買う")).toBe(true));
   });
 
   it("US-3-AC2: 複数のタスクのうち 1 件だけ完了にする", async () => {
     const user = userEvent.setup();
+    stubApi(happyRoutes());
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
+    await screen.findByText("牛乳を買う");
     await user.click(screen.getByRole("checkbox", { name: "牛乳を買う" }));
-    expect(completedOf("牛乳を買う")).toBe(true);
+    await waitFor(() => expect(completedOf("牛乳を買う")).toBe(true));
     expect(completedOf("部屋を片付ける")).toBe(false);
     expect(completedOf("本を返す")).toBe(false);
   });
 
   it("US-4-AC1: タスクを削除する", async () => {
     const user = userEvent.setup();
+    stubApi(happyRoutes());
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
+    await screen.findByText("牛乳を買う");
     await user.click(within(rowOf("牛乳を買う")).getByRole("button", { name: "削除" }));
+    await waitFor(() => expect(screen.queryByText("牛乳を買う")).toBeNull());
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.queryByText("牛乳を買う")).toBeNull();
   });
 
   it("US-4-AC2: 複数のタスクのうち 1 件だけ削除する", async () => {
     const user = userEvent.setup();
+    stubApi(happyRoutes());
     render(<TaskListScreen />);
-    await user.selectOptions(screen.getByLabelText("モックの状態"), THREE_TODOS);
+    await screen.findByText("牛乳を買う");
     await user.click(within(rowOf("牛乳を買う")).getByRole("button", { name: "削除" }));
-    expect(screen.queryByText("牛乳を買う")).toBeNull();
+    await waitFor(() => expect(screen.queryByText("牛乳を買う")).toBeNull());
     expect(screen.getByText("部屋を片付ける")).toBeDefined();
     expect(screen.getByText("本を返す")).toBeDefined();
+  });
+
+  it("API-1: 一覧の取得に失敗したときエラーを表示する", async () => {
+    stubApi({
+      "GET /todos": () => {
+        throw new Error("network");
+      },
+    });
+    render(<TaskListScreen />);
+    expect((await screen.findByRole("alert")).textContent).toBe("通信に失敗しました");
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+
+  it("API-1: 一覧の取得がエラー応答のときエラーを表示する", async () => {
+    stubApi({
+      "GET /todos": () =>
+        Response.json({ code: "SERVER_ERROR", message: "サーバのエラー" }, { status: 500 }),
+    });
+    render(<TaskListScreen />);
+    expect((await screen.findByRole("alert")).textContent).toBe("通信に失敗しました");
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+
+  it("API-2: 作成の入力検証の違反の応答を表示する", async () => {
+    const user = userEvent.setup();
+    stubApi({
+      ...happyRoutes(),
+      "POST /todos": () =>
+        Response.json(
+          { code: "VALIDATION_ERROR", message: "タスク名を入力してください" },
+          { status: 400 },
+        ),
+    });
+    render(<TaskListScreen />);
+    await screen.findByText("牛乳を買う");
+    await user.type(screen.getByLabelText("タスク名"), "ゴミを出す");
+    await user.click(screen.getByRole("button", { name: "追加" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("タスク名を入力してください");
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  });
+
+  it("API-3: 更新の対象が無い応答を表示する", async () => {
+    const user = userEvent.setup();
+    stubApi({
+      ...happyRoutes(),
+      "PATCH /todos/:id": () =>
+        Response.json(
+          { code: "NOT_FOUND", message: "指定されたタスクが見つかりません" },
+          { status: 404 },
+        ),
+    });
+    render(<TaskListScreen />);
+    await screen.findByText("牛乳を買う");
+    await user.click(screen.getByRole("checkbox", { name: "牛乳を買う" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("指定されたタスクが見つかりません");
+    expect(completedOf("牛乳を買う")).toBe(false);
+  });
+
+  it("API-4: 削除の対象が無い応答を表示する", async () => {
+    const user = userEvent.setup();
+    stubApi({
+      ...happyRoutes(),
+      "DELETE /todos/:id": () =>
+        Response.json(
+          { code: "NOT_FOUND", message: "指定されたタスクが見つかりません" },
+          { status: 404 },
+        ),
+    });
+    render(<TaskListScreen />);
+    await screen.findByText("牛乳を買う");
+    await user.click(within(rowOf("牛乳を買う")).getByRole("button", { name: "削除" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("指定されたタスクが見つかりません");
+    expect(screen.getByText("牛乳を買う")).toBeDefined();
   });
 });

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "gate-checker",
+    "version": "0.1.0"
+  },
+  "stage": 6,
+  "gate": "GATE-6",
+  "title": "結合完了",
+  "mode": "artifacts",
+  "checkedAt": "2026-12-01T13:08:54.095Z",
+  "commit": "a75cfcdfcc97e45a463002bec5707ed540d1a12e",
+  "dirty": false,
+  "rules": "stage-6.json",
+  "passed": true,
+  "artifactsPassed": true,
+  "decision": null,
+  "summary": {
+    "checks": 7,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "checks": [
+    {
+      "id": "inputs:3-2",
+      "title": "3-2 入力記録",
+      "subitem": "3-2",
+      "target": "docs/03-ui/inputs.md",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "inputs:6-1",
+      "title": "6-1 入力記録",
+      "subitem": "6-1",
+      "target": "docs/06-integration/inputs.md",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "artifact:e2e-results",
+      "title": "6-4 E2E 結果",
+      "subitem": "6-4",
+      "target": "docs/06-integration/e2e-results.md",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "ids:format",
+      "title": "ID の形式",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "ids:duplicate",
+      "title": "ID の重複",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "ids:unresolved",
+      "title": "ID 参照の解決",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "coverage:mvp-ac-e2e",
+      "title": "全 MVP 受け入れ条件に E2E",
+      "status": "pass",
+      "findings": []
+    }
+  ],
+  "ids": {
+    "E2E": [
+      "E2E-1",
+      "E2E-2",
+      "E2E-3",
+      "E2E-4",
+      "E2E-5",
+      "E2E-6",
+      "E2E-7",
+      "E2E-8"
+    ],
+    "DRQ": [
+      "DRQ-1",
+      "DRQ-2",
+      "DRQ-3",
+      "DRQ-4"
+    ]
+  }
+}
