@@ -12,9 +12,9 @@ function rowOf(todoTitle: string): HTMLElement {
   return row;
 }
 
-/** その行の完了操作のボタン */
-function completeButtonOf(todoTitle: string): HTMLButtonElement {
-  return within(rowOf(todoTitle)).getByRole("button", { name: "完了" }) as HTMLButtonElement;
+/** その行の完了操作（選ぶ入力。タスク名がラベル） */
+function completeCheckboxOf(todoTitle: string): HTMLInputElement {
+  return within(rowOf(todoTitle)).getByRole("checkbox", { name: todoTitle }) as HTMLInputElement;
 }
 
 /** その行の削除操作のボタン */
@@ -22,9 +22,9 @@ function deleteButtonOf(todoTitle: string): HTMLButtonElement {
   return within(rowOf(todoTitle)).getByRole("button", { name: "削除" }) as HTMLButtonElement;
 }
 
-/** そのタスクが完了か（完了にすると完了操作のボタンが無効になる） */
+/** そのタスクが完了か（完了操作のチェックが入っているか） */
 function isCompleted(todoTitle: string): boolean {
-  return completeButtonOf(todoTitle).disabled;
+  return completeCheckboxOf(todoTitle).checked;
 }
 
 afterEach(() => {
@@ -91,7 +91,7 @@ describe("SCR-1 タスク一覧（モックデータ）", () => {
     render(<TaskListScreen />);
     await selectState(user, "未完了のタスクが 3 件一覧にある");
     expect(isCompleted("牛乳を買う")).toBe(false);
-    await user.click(completeButtonOf("牛乳を買う"));
+    await user.click(completeCheckboxOf("牛乳を買う"));
     expect(isCompleted("牛乳を買う")).toBe(true);
   });
 
@@ -99,7 +99,7 @@ describe("SCR-1 タスク一覧（モックデータ）", () => {
     const user = userEvent.setup();
     render(<TaskListScreen />);
     await selectState(user, "未完了のタスクが 3 件一覧にある");
-    await user.click(completeButtonOf("牛乳を買う"));
+    await user.click(completeCheckboxOf("牛乳を買う"));
     expect(isCompleted("牛乳を買う")).toBe(true);
     expect(isCompleted("部屋を片付ける")).toBe(false);
     expect(isCompleted("本を返す")).toBe(false);
@@ -122,6 +122,22 @@ describe("SCR-1 タスク一覧（モックデータ）", () => {
     expect(screen.queryByText("牛乳を買う")).toBeNull();
     expect(screen.getByText("部屋を片付ける")).toBeDefined();
     expect(screen.getByText("本を返す")).toBeDefined();
+  });
+
+  it("状態ごとの見え方: 完了操作（タスクが完了済み）", async () => {
+    const user = userEvent.setup();
+    render(<TaskListScreen />);
+    await selectState(user, "未完了のタスクが 3 件一覧にある");
+    await user.click(completeCheckboxOf("牛乳を買う"));
+    expect(completeCheckboxOf("牛乳を買う").checked).toBe(true);
+  });
+
+  it("状態ごとの見え方: タスク一覧（タスクが完了済み）", async () => {
+    const user = userEvent.setup();
+    render(<TaskListScreen />);
+    await selectState(user, "未完了のタスクが 3 件一覧にある");
+    await user.click(completeCheckboxOf("牛乳を買う"));
+    expect(screen.getByText("牛乳を買う").style.textDecoration).toBe("line-through");
   });
 });
 
@@ -231,7 +247,7 @@ describe("SCR-1 タスク一覧（API）", () => {
     render(<TaskListScreen />);
     await screen.findByText("牛乳を買う");
     expect(isCompleted("牛乳を買う")).toBe(false);
-    await user.click(completeButtonOf("牛乳を買う"));
+    await user.click(completeCheckboxOf("牛乳を買う"));
     await vi.waitFor(() => expect(isCompleted("牛乳を買う")).toBe(true));
   });
 
@@ -240,7 +256,7 @@ describe("SCR-1 タスク一覧（API）", () => {
     stubApi(happyRoutes());
     render(<TaskListScreen />);
     await screen.findByText("牛乳を買う");
-    await user.click(completeButtonOf("牛乳を買う"));
+    await user.click(completeCheckboxOf("牛乳を買う"));
     await vi.waitFor(() => expect(isCompleted("牛乳を買う")).toBe(true));
     expect(isCompleted("部屋を片付ける")).toBe(false);
     expect(isCompleted("本を返す")).toBe(false);
@@ -318,7 +334,7 @@ describe("SCR-1 タスク一覧（API）", () => {
     });
     render(<TaskListScreen />);
     await screen.findByText("牛乳を買う");
-    await user.click(completeButtonOf("牛乳を買う"));
+    await user.click(completeCheckboxOf("牛乳を買う"));
     expect((await screen.findByRole("alert")).textContent).toBe("指定されたタスクが見つかりません");
     expect(isCompleted("牛乳を買う")).toBe(false);
   });
