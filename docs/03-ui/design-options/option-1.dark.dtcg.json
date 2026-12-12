@@ -1,0 +1,77 @@
+{
+  "color": {
+    "$type": "color",
+    "background": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0706, 0.0706, 0.0706],
+        "hex": "#121212"
+      },
+      "$description": "画面の背景"
+    },
+    "text": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9294, 0.9294, 0.9294],
+        "hex": "#ededed"
+      },
+      "$description": "本文の文字"
+    },
+    "text-subtle": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.6706, 0.6706, 0.6706],
+        "hex": "#ababab"
+      },
+      "$description": "補足の文字"
+    },
+    "primary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1804, 0.4902, 0.1961],
+        "hex": "#2e7d32"
+      },
+      "$description": "主な操作の色"
+    },
+    "on-primary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "hex": "#ffffff"
+      },
+      "$description": "主な操作の色の上の文字"
+    },
+    "danger": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9373, 0.3255, 0.3137],
+        "hex": "#ef5350"
+      },
+      "$description": "注意の色"
+    },
+    "on-danger": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0706, 0.0706, 0.0706],
+        "hex": "#121212"
+      },
+      "$description": "注意の色の上の文字"
+    },
+    "border": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.4392, 0.4392, 0.4392],
+        "hex": "#707070"
+      },
+      "$description": "境界"
+    },
+    "focus": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.4, 0.7333, 0.4157],
+        "hex": "#66bb6a"
+      },
+      "$description": "フォーカスの枠"
+    }
+  }
+}
