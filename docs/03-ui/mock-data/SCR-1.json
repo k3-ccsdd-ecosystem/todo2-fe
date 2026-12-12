@@ -2,10 +2,10 @@
   "screen": "SCR-1",
   "sources": ["docs/03-ui/screens/SCR-1.md"],
   "states": {
-    "タスクなし": {
+    "タスクが 1 件も登録されていない": {
       "todos": []
     },
-    "未完了のタスクが 3 件ある": {
+    "未完了のタスクが 3 件一覧にある": {
       "todos": [
         { "todoTitle": "牛乳を買う", "todoCompleted": false },
         { "todoTitle": "部屋を片付ける", "todoCompleted": false },
