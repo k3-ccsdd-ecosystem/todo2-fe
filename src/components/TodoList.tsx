@@ -1,4 +1,4 @@
-import { part } from "../mock/design/parts.ts";
+import { designVar, part } from "../mock/design/parts.ts";
 
 /** 一覧に表示するタスク（id は一覧内で一意な識別子） */
 export type Todo = {
@@ -19,16 +19,21 @@ export function TodoList({ todos, onComplete, onDelete }: Props) {
     <ul style={{ margin: 0, padding: 0 }}>
       {todos.map((todo) => (
         <li key={todo.id} className={part("一覧の行")}>
-          <span style={{ flex: 1 }}>{todo.todoTitle}</span>
-          <button
-            type="button"
-            className={part("ほかの操作")}
-            aria-pressed={todo.todoCompleted}
-            disabled={todo.todoCompleted}
-            onClick={() => onComplete(todo.id)}
+          {/* 完了操作（選ぶ入力）。タスク名をラベルにし、完了済みならチェックが入る */}
+          <label
+            style={{ display: "flex", alignItems: "center", gap: designVar("space.sm"), flex: 1 }}
           >
-            完了
-          </button>
+            <input
+              type="checkbox"
+              className={part("選ぶ入力")}
+              checked={todo.todoCompleted}
+              onChange={() => onComplete(todo.id)}
+            />
+            {/* タスク一覧。完了済みならタスク名に取り消し線を引く */}
+            <span style={todo.todoCompleted ? { textDecoration: "line-through" } : undefined}>
+              {todo.todoTitle}
+            </span>
+          </label>
           <button
             type="button"
             className={part("注意を要する操作")}
