@@ -33,3 +33,12 @@ Then("タスクは追加されない", async ({ page, world }) => {
 Then("一覧のタスクの件数が変わらない", async ({ page, world }) => {
   await expect(page.getByRole("listitem")).toHaveCount(world.beforeCount);
 });
+
+Then("追加したタスクが一覧で未完了の状態で現れる", async ({ page, world }) => {
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ hasText: world.addedTitle })
+      .getByRole("button", { name: "完了" }),
+  ).toHaveAttribute("aria-pressed", "false");
+});
