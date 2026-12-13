@@ -2,14 +2,14 @@ import { expect } from "@playwright/test";
 import { Given, resetTodos, seedTodos, Then, When } from "./world.ts";
 
 Given("タスクが一覧にある", async ({ page, world }) => {
-  world.seededTitles = ["ごみを出す"];
+  world.seededTitles = ["牛乳を買う", "部屋を片付ける", "本を返す"];
   await resetTodos();
   await seedTodos(world.seededTitles);
   await page.goto("/");
 });
 
 Given("タスクが 3 件一覧にある", async ({ page, world }) => {
-  world.seededTitles = ["予約を取る", "買い物に行く", "請求書を払う"];
+  world.seededTitles = ["牛乳を買う", "部屋を片付ける", "本を返す"];
   await resetTodos();
   await seedTodos(world.seededTitles);
   await page.goto("/");

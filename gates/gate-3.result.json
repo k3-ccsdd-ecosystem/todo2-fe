@@ -8,19 +8,19 @@
   "gate": "GATE-3",
   "title": "モック承認",
   "mode": "artifacts",
-  "checkedAt": "2026-12-01T07:32:46.890Z",
-  "commit": "173fc1fcf19d5ca1b80bb76b999c231f22e8d032",
+  "checkedAt": "2026-12-13T06:38:56.640Z",
+  "commit": "0318d1876eea55ade3c1944d625f3cd43c09bb86",
   "dirty": false,
   "rules": "stage-3.json",
   "passed": true,
   "artifactsPassed": true,
   "decision": null,
   "summary": {
-    "checks": 15,
+    "checks": 18,
     "failed": 0,
     "skipped": 0,
     "errors": 0,
-    "warnings": 0
+    "warnings": 1
   },
   "checks": [
     {
@@ -32,10 +32,34 @@
       "findings": []
     },
     {
+      "id": "artifact:design-brief",
+      "title": "3-3 デザイン指示書",
+      "subitem": "3-3",
+      "target": "docs/03-ui/design-brief.md",
+      "status": "pass",
+      "findings": []
+    },
+    {
       "id": "artifact:screens",
       "title": "3-3 画面仕様",
       "subitem": "3-3",
       "target": "docs/03-ui/screens/*.md",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "artifact:design",
+      "title": "3-3 デザイン方針",
+      "subitem": "3-3",
+      "target": "docs/03-ui/design.md",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "tokens:design-tokens",
+      "title": "3-3 デザイントークン",
+      "subitem": "3-3",
+      "target": "docs/03-ui/design.dtcg.json",
       "status": "pass",
       "findings": []
     },
@@ -61,7 +85,15 @@
       "subitem": "3-8",
       "target": "docs/03-ui/evaluation.md",
       "status": "pass",
-      "findings": []
+      "findings": [
+        {
+          "code": "table.row.warning",
+          "severity": "warning",
+          "message": "見送った修正点（節「修正点」の表の「見送り」の行）: 修正点「チェックボックスにチェックをつけて完了にした後に、元に戻せるようにしてください。完了のまま戻せないのであれば削除ボタンと役割がかぶるままです。」、Issue「https://github.com/k3-ccsdd-ecosystem/todo2-spec/issues/12」",
+          "file": "docs/03-ui/evaluation.md",
+          "line": 73
+        }
+      ]
     },
     {
       "id": "artifact:data-requirements",

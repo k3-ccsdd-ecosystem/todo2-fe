@@ -1,8 +1,75 @@
 import { useEffect, useState } from "react";
+import mockData from "../../docs/03-ui/mock-data/SCR-1.json";
 import { client } from "../api/client.ts";
 import type { components } from "../api/schema.d.ts";
 import { TodoForm } from "../components/TodoForm.tsx";
 import { type Todo, TodoList } from "../components/TodoList.tsx";
+import { isMock } from "../mock/data-source.ts";
+import { designVar } from "../mock/design/parts.ts";
+import { MockStatePicker } from "../mock/MockStatePicker.tsx";
+import { type MockData, useMockState } from "../mock/useMockState.ts";
+
+/** SCR-1 タスク一覧。モックの起動はモックデータ、API に接続する起動は API で動く */
+export function TaskListScreen() {
+  return isMock() ? <TaskListScreenMock /> : <TaskListScreenApi />;
+}
+
+// --- 表示データを受け取って描く部分（モックデータ・API で共通）---
+
+type ViewProps = {
+  todos: readonly Todo[];
+  onAdd: (todoTitle: string) => void;
+  onComplete: (id: number) => void;
+  onDelete: (id: number) => void;
+  errorMessage?: string | null;
+};
+
+/** 入力領域（タスク名入力・追加操作）と一覧領域（タスク一覧・完了操作・削除操作）を描く */
+function TaskListView({ todos, onAdd, onComplete, onDelete, errorMessage }: ViewProps) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: designVar("space.lg") }}>
+      <TodoForm onAdd={onAdd} />
+      {errorMessage != null && <p role="alert">{errorMessage}</p>}
+      <TodoList todos={todos} onComplete={onComplete} onDelete={onDelete} />
+    </div>
+  );
+}
+
+// --- モックデータの部分（段階 3）---
+
+/** SCR-1 の表示データの形（識別名ごとの値。一覧は todos の行の配列） */
+type TaskListValues = { todos: { todoTitle: string; todoCompleted: boolean }[] };
+
+const taskListMock = mockData as MockData<Record<string, TaskListValues>>;
+
+function TaskListScreenMock() {
+  const { names, state, setState, values, setValues } = useMockState(taskListMock);
+  const todos = values.todos;
+  const rows: Todo[] = todos.map((todo, index) => ({
+    id: index,
+    todoTitle: todo.todoTitle,
+    todoCompleted: todo.todoCompleted,
+  }));
+  return (
+    <>
+      <MockStatePicker names={names} value={state} onChange={setState} />
+      <TaskListView
+        todos={rows}
+        onAdd={(todoTitle) => setValues({ todos: [...todos, { todoTitle, todoCompleted: false }] })}
+        onComplete={(id) =>
+          setValues({
+            todos: todos.map((todo, index) =>
+              index === id ? { ...todo, todoCompleted: true } : todo,
+            ),
+          })
+        }
+        onDelete={(id) => setValues({ todos: todos.filter((_, index) => index !== id) })}
+      />
+    </>
+  );
+}
+
+// --- API の部分（段階 6 の接続。消さず、変えない）---
 
 /** API が返すタスク（todoId を持つ） */
 type ApiTodo = components["schemas"]["Todo"];
@@ -15,8 +82,7 @@ function toRow(todo: ApiTodo): Todo {
   return { id: todo.todoId, todoTitle: todo.todoTitle, todoCompleted: todo.todoCompleted };
 }
 
-/** SCR-1 タスク一覧。登録済みのタスクの一覧表示と、タスクの追加・完了・削除を API で行う */
-export function TaskListScreen() {
+function TaskListScreenApi() {
   const [apiTodos, setApiTodos] = useState<readonly ApiTodo[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -96,10 +162,12 @@ export function TaskListScreen() {
   }
 
   return (
-    <>
-      <TodoForm onAdd={handleAdd} />
-      {errorMessage !== null && <p role="alert">{errorMessage}</p>}
-      <TodoList todos={apiTodos.map(toRow)} onComplete={handleComplete} onDelete={handleDelete} />
-    </>
+    <TaskListView
+      todos={apiTodos.map(toRow)}
+      onAdd={handleAdd}
+      onComplete={handleComplete}
+      onDelete={handleDelete}
+      errorMessage={errorMessage}
+    />
   );
 }
