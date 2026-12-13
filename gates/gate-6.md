@@ -4,15 +4,15 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| 入力記録（段階 3） | `docs/03-ui/inputs.md` | c885de51fde26a415573949fe238c670c98fed00 |
-| 入力記録（段階 6） | `docs/06-integration/inputs.md` | c885de51fde26a415573949fe238c670c98fed00 |
-| E2E 結果 | `docs/06-integration/e2e-results.md` | c885de51fde26a415573949fe238c670c98fed00 |
-| E2E のステップの定義 | `e2e/steps/` | c885de51fde26a415573949fe238c670c98fed00 |
-| 接続済み FE | `src/` | c885de51fde26a415573949fe238c670c98fed00 |
+| 入力記録（段階 3） | `docs/03-ui/inputs.md` | bf1386905611120c701cf393e2b7fa3e7b6d42ab |
+| 入力記録（段階 6） | `docs/06-integration/inputs.md` | bf1386905611120c701cf393e2b7fa3e7b6d42ab |
+| E2E 結果 | `docs/06-integration/e2e-results.md` | bf1386905611120c701cf393e2b7fa3e7b6d42ab |
+| E2E のステップの定義 | `e2e/steps/` | bf1386905611120c701cf393e2b7fa3e7b6d42ab |
+| 接続済み FE | `src/` | bf1386905611120c701cf393e2b7fa3e7b6d42ab |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-13T07:28:40.455Z
+- 実行日時: 2026-12-13T20:04:41.886Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-6.result.json`
@@ -29,15 +29,15 @@
 
 ### AI レビューの所見
 
-- （低）場所: `src/screens/SCR-1.tsx:60-64`。反する入力: 画面仕様 `docs/03-ui/screens/SCR-1.md:57-58` は、完了操作の通信のエラーを「一覧領域の完了操作の近く」、削除操作の通信のエラーを「一覧領域の削除操作の近く」に出すと定め、構成規約 `CLAUDE.md` の「通信のエラー」は「契機の要素の近く」とする。確かめた事実: `completeError`・`deleteError` の `ErrorAlert` を、一覧領域（`TodoList` を含む `div`）の冒頭に `listError` と並べて出している（`{completeError != null && <ErrorAlert message={completeError} />}`、`{deleteError != null && <ErrorAlert message={deleteError} />}`）。完了操作・削除操作は各行（`li` 内のチェックボックスと削除ボタン）にあるため、表示は一覧領域の中だが個々の操作の行の近くではない。表示の文言は画面仕様の表示文と一致し、単体試験（`src/screens/SCR-1.test.tsx`）と E2E は全件合格する。次の段階への影響は小さい。
+- （中）場所: `src/api/schema.d.ts:3` と `docs/06-integration/inputs.md:7`。反する規則: 構成規約 `CLAUDE.md` の「API の接続（段階 6）」は「生成物の元は、先頭のコメントの `生成元: <リポジトリ> <コミット> <パス>` の行で確かめる（段階 6 の入力記録の 4-5 の行と同じなら作り直さない）」と定め、裏を返せば生成元が異なるなら作り直す。確かめた事実: `schema.d.ts` の生成元コメントは `k3-ccsdd-ecosystem/todo2-be 6232e86cdd74997c3e3d194d346a64b9b3868637 docs/04-api/openapi.yaml`。入力記録の「固定する参照先」の 4-5 openapi.yaml のコミットは `5e6ef1f08f25cd5c966f6d71c70baf2d415d2fb0`（更新履歴では 2026-12-14 に `6232e86…` から `5e6ef1f…` へ更新、理由は spec の issues/16）。生成元は 1 つ前のコミットのまま作り直されていない。ただし `6232e86…` と `5e6ef1f…` の `docs/04-api/openapi.yaml` を `git show` で読み比べると内容は同一で、生成される型に差は無く、単体試験・E2E（9 件）と機械チェックは合格する。実質の影響は、生成元コメントのコミットが入力記録と食い違う追跡性のずれにとどまる。
 
 ## 人の判定
 
-- 判定: 条件付き Go
-- 判定者: kokko333
-- 日付: 2026-12-13
-- 条件: https://github.com/k3-ccsdd-ecosystem/todo2-fe/issues/27
-- 理由: 機械チェックは合格。AI レビューの所見は低が 1 件（完了操作・削除操作の通信のエラーの表示位置）。PR の e2e は合格（9 件）。GATE-3 の再判定の AI レビューが挙げた段階 6 のコードの所見のうち、e2e/steps/world.ts の置き場は、ファイルを消す操作がヘッドレスの許可に無く、直っていない。この 2 件を条件の Issue に残して見送る。所有者の方針（2026-12-13: PoC の人の操作と判定は Claude が代行する）に基づく、Claude の代行の判定
+- 判定: {{Go / 条件付き Go / 保留 / No-Go}}
+- 判定者: {{GitHub アカウント}}
+- 日付: {{YYYY-MM-DD}}
+- 条件: {{条件付き Go の条件、なければ「なし」}}
+- 理由: {{判定の理由}}
 
 ## 引き渡し物
 
