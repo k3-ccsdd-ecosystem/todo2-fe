@@ -1,8 +1,5 @@
 import { test as base, createBdd } from "playwright-bdd";
 
-// 手元で起動する BE（playwright.config.ts と同じポート）
-const BE_URL = "http://localhost:3000";
-
 /** シナリオ内でステップ間に引き継ぐ値 */
 export type World = {
   /** Given で BE に登録したタスク名 */
@@ -31,23 +28,3 @@ export const test = base.extend<{ world: World }>({
 });
 
 export const { Given, When, Then } = createBdd(test);
-
-/** BE のタスクをすべて消して空にする */
-export async function resetTodos() {
-  const response = await globalThis.fetch(`${BE_URL}/todos`);
-  const todos = (await response.json()) as { todoId: number }[];
-  for (const todo of todos) {
-    await globalThis.fetch(`${BE_URL}/todos/${todo.todoId}`, { method: "DELETE" });
-  }
-}
-
-/** BE にタスクを登録する */
-export async function seedTodos(titles: string[]) {
-  for (const title of titles) {
-    await globalThis.fetch(`${BE_URL}/todos`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ todoTitle: title }),
-    });
-  }
-}

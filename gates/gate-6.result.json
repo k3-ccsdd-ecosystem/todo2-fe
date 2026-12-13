@@ -8,8 +8,8 @@
   "gate": "GATE-6",
   "title": "結合完了",
   "mode": "artifacts",
-  "checkedAt": "2026-12-01T13:08:54.095Z",
-  "commit": "a75cfcdfcc97e45a463002bec5707ed540d1a12e",
+  "checkedAt": "2026-12-13T07:28:40.455Z",
+  "commit": "c885de51fde26a415573949fe238c670c98fed00",
   "dirty": false,
   "rules": "stage-6.json",
   "passed": true,
@@ -81,7 +81,8 @@
       "E2E-5",
       "E2E-6",
       "E2E-7",
-      "E2E-8"
+      "E2E-8",
+      "E2E-9"
     ],
     "DRQ": [
       "DRQ-1",

@@ -1,6 +1,6 @@
 /**
  * openapi-typescript で生成した。直接編集せず、npm run generate:api で作り直す
- * 生成元: k3-ccsdd-ecosystem/todo2-be a0581d713656b1d4f88434285b2d1e9b7e59c670 docs/04-api/openapi.yaml
+ * 生成元: k3-ccsdd-ecosystem/todo2-be 6232e86cdd74997c3e3d194d346a64b9b3868637 docs/04-api/openapi.yaml
  */
 
 export interface paths {
@@ -86,6 +86,15 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
+        /** @description 想定外のエラー */
+        UnexpectedError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
     };
     parameters: never;
     requestBodies: never;
@@ -112,6 +121,7 @@ export interface operations {
                     "application/json": components["schemas"]["Todo"][];
                 };
             };
+            500: components["responses"]["UnexpectedError"];
         };
     };
     createTodo: {
@@ -137,6 +147,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+            500: components["responses"]["UnexpectedError"];
         };
     };
     deleteTodo: {
@@ -159,6 +170,7 @@ export interface operations {
                 content?: never;
             };
             404: components["responses"]["NotFound"];
+            500: components["responses"]["UnexpectedError"];
         };
     };
     updateTodo: {
@@ -187,6 +199,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            500: components["responses"]["UnexpectedError"];
         };
     };
 }

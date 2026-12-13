@@ -1,8 +1,7 @@
 import { expect } from "@playwright/test";
-import { Given, resetTodos, Then, When } from "./world.ts";
+import { Given, Then, When } from "./world.ts";
 
 Given("タスク一覧を開いている", async ({ page }) => {
-  await resetTodos();
   await page.goto("/");
 });
 

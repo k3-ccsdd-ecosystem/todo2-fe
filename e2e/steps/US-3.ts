@@ -1,17 +1,14 @@
 import { expect } from "@playwright/test";
-import { Given, resetTodos, seedTodos, Then, When } from "./world.ts";
+import { seedTodos } from "./shared/todos.ts";
+import { Given, Then, When } from "./world.ts";
 
-Given("未完了のタスクが一覧にある", async ({ page, world }) => {
-  world.seededTitles = ["牛乳を買う", "部屋を片付ける", "本を返す"];
-  await resetTodos();
-  await seedTodos(world.seededTitles);
+Given("未完了のタスクが一覧にある", async ({ page, request, world }) => {
+  world.seededTitles = await seedTodos(request, "未完了のタスクが 3 件一覧にある");
   await page.goto("/");
 });
 
-Given("未完了のタスクが 3 件一覧にある", async ({ page, world }) => {
-  world.seededTitles = ["牛乳を買う", "部屋を片付ける", "本を返す"];
-  await resetTodos();
-  await seedTodos(world.seededTitles);
+Given("未完了のタスクが 3 件一覧にある", async ({ page, request, world }) => {
+  world.seededTitles = await seedTodos(request, "未完了のタスクが 3 件一覧にある");
   await page.goto("/");
 });
 
