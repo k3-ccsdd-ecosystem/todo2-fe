@@ -4,9 +4,9 @@
 
 | 入力 | リポジトリ | パス | コミット | 判定記録 | 参照する ID |
 |---|---|---|---|---|---|
-| 4-5 openapi.yaml | k3-ccsdd-ecosystem/todo2-be | `docs/04-api/openapi.yaml` | 6232e86cdd74997c3e3d194d346a64b9b3868637 | GATE-4 | API-1, API-2, API-3, API-4 |
-| 5-4 実装済みコード | k3-ccsdd-ecosystem/todo2-be | `.` | 6232e86cdd74997c3e3d194d346a64b9b3868637 | GATE-5 | なし |
-| 5-6 ローカル実行手順 | k3-ccsdd-ecosystem/todo2-be | `docs/05-backend/local-run.md` | 6232e86cdd74997c3e3d194d346a64b9b3868637 | GATE-5 | なし |
+| 4-5 openapi.yaml | k3-ccsdd-ecosystem/todo2-be | `docs/04-api/openapi.yaml` | 5e6ef1f08f25cd5c966f6d71c70baf2d415d2fb0 | GATE-4 | API-1, API-2, API-3, API-4 |
+| 5-4 実装済みコード | k3-ccsdd-ecosystem/todo2-be | `.` | 5e6ef1f08f25cd5c966f6d71c70baf2d415d2fb0 | GATE-5 | なし |
+| 5-6 ローカル実行手順 | k3-ccsdd-ecosystem/todo2-be | `docs/05-backend/local-run.md` | 5e6ef1f08f25cd5c966f6d71c70baf2d415d2fb0 | GATE-5 | なし |
 
 ## 更新履歴
 
@@ -18,3 +18,6 @@
 | 2026-12-13 | 4-5 openapi.yaml | a0581d713656b1d4f88434285b2d1e9b7e59c670 | 6232e86cdd74997c3e3d194d346a64b9b3868637 | https://github.com/k3-ccsdd-ecosystem/todo2-be/pull/17 |
 | 2026-12-13 | 5-4 実装済みコード | a0581d713656b1d4f88434285b2d1e9b7e59c670 | 6232e86cdd74997c3e3d194d346a64b9b3868637 | https://github.com/k3-ccsdd-ecosystem/todo2-be/pull/17 |
 | 2026-12-13 | 5-6 ローカル実行手順 | a0581d713656b1d4f88434285b2d1e9b7e59c670 | 6232e86cdd74997c3e3d194d346a64b9b3868637 | https://github.com/k3-ccsdd-ecosystem/todo2-be/pull/17 |
+| 2026-12-14 | 4-5 openapi.yaml | 6232e86cdd74997c3e3d194d346a64b9b3868637 | 5e6ef1f08f25cd5c966f6d71c70baf2d415d2fb0 | https://github.com/k3-ccsdd-ecosystem/todo2-spec/issues/16 |
+| 2026-12-14 | 5-4 実装済みコード | 6232e86cdd74997c3e3d194d346a64b9b3868637 | 5e6ef1f08f25cd5c966f6d71c70baf2d415d2fb0 | https://github.com/k3-ccsdd-ecosystem/todo2-spec/issues/16 |
+| 2026-12-14 | 5-6 ローカル実行手順 | 6232e86cdd74997c3e3d194d346a64b9b3868637 | 5e6ef1f08f25cd5c966f6d71c70baf2d415d2fb0 | https://github.com/k3-ccsdd-ecosystem/todo2-spec/issues/16 |
