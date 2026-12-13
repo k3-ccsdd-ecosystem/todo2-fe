@@ -4,15 +4,15 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| 入力記録（段階 3） | `docs/03-ui/inputs.md` | a75cfcdfcc97e45a463002bec5707ed540d1a12e |
-| 入力記録（段階 6） | `docs/06-integration/inputs.md` | a75cfcdfcc97e45a463002bec5707ed540d1a12e |
-| E2E 結果 | `docs/06-integration/e2e-results.md` | a75cfcdfcc97e45a463002bec5707ed540d1a12e |
-| E2E のステップの定義 | `e2e/steps/` | a75cfcdfcc97e45a463002bec5707ed540d1a12e |
-| 接続済み FE | `src/` | a75cfcdfcc97e45a463002bec5707ed540d1a12e |
+| 入力記録（段階 3） | `docs/03-ui/inputs.md` | c885de51fde26a415573949fe238c670c98fed00 |
+| 入力記録（段階 6） | `docs/06-integration/inputs.md` | c885de51fde26a415573949fe238c670c98fed00 |
+| E2E 結果 | `docs/06-integration/e2e-results.md` | c885de51fde26a415573949fe238c670c98fed00 |
+| E2E のステップの定義 | `e2e/steps/` | c885de51fde26a415573949fe238c670c98fed00 |
+| 接続済み FE | `src/` | c885de51fde26a415573949fe238c670c98fed00 |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-01T13:08:54.095Z
+- 実行日時: 2026-12-13T07:28:40.455Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-6.result.json`
@@ -29,18 +29,15 @@
 
 ### AI レビューの所見
 
-- （中）接続済み FE の一覧取得（API-1 GET /todos）の失敗時に `errorMessage`「通信に失敗しました」を表示する実装と試験があるが、固定した openapi.yaml の GET /todos はエラー応答を定義しておらず（200 のみ）、画面仕様 `docs/03-ui/screens/SCR-1.md` の状態・入力検証にも一覧取得失敗時の表示の根拠が無い。POST・PATCH・DELETE のエラー表示はエラー規約と openapi に根拠があり妥当。
-- （中）E2E のステップの定義が BE に投入する固定タスク名（`部屋を掃除する` など）が、画面仕様・モックの例値（`部屋を片付ける` など）と異なる。`.feature` は抽象ステップで具体名を含まないため違反ではないが、同じ状態を検証する入力値が成果物間で揃っていない。E2E 結果の「画面」「出所」は `SCR-1.md` と一致している。
-- （低）E2E 結果の「fe の対象コミット」が 6-4 のステップ定義のコミットを指し、40 桁 1 個の形式でテンプレートどおり。機械チェック上の不備はない。
-- （低）入力記録（段階 6）の 5-4 実装済みコードのパスが `.`（リポジトリ全体）。段階 6 の文書で `.` と定めた粒度に沿っており妥当。
+- （低）場所: `src/screens/SCR-1.tsx:60-64`。反する入力: 画面仕様 `docs/03-ui/screens/SCR-1.md:57-58` は、完了操作の通信のエラーを「一覧領域の完了操作の近く」、削除操作の通信のエラーを「一覧領域の削除操作の近く」に出すと定め、構成規約 `CLAUDE.md` の「通信のエラー」は「契機の要素の近く」とする。確かめた事実: `completeError`・`deleteError` の `ErrorAlert` を、一覧領域（`TodoList` を含む `div`）の冒頭に `listError` と並べて出している（`{completeError != null && <ErrorAlert message={completeError} />}`、`{deleteError != null && <ErrorAlert message={deleteError} />}`）。完了操作・削除操作は各行（`li` 内のチェックボックスと削除ボタン）にあるため、表示は一覧領域の中だが個々の操作の行の近くではない。表示の文言は画面仕様の表示文と一致し、単体試験（`src/screens/SCR-1.test.tsx`）と E2E は全件合格する。次の段階への影響は小さい。
 
 ## 人の判定
 
-- 判定: Go
-- 判定者: kokko333
-- 日付: 2026-12-07
-- 条件: なし
-- 理由: 所有者が AI レビューの中程度の所見 2 件を確かめたうえで Go と判断した（2026-12-07）。一覧取得の失敗時の表示に根拠が無い件は事実で、MVP の受け入れ条件と E2E には影響しない。上流の成果物（OpenAPI のエラー応答、画面仕様のエラーの表示）の不足として、PoC-2 の振り返りで直す。E2E の投入値がモックデータと違う件は、規則に反しておらず影響しない
+- 判定: {{Go / 条件付き Go / 保留 / No-Go}}
+- 判定者: {{GitHub アカウント}}
+- 日付: {{YYYY-MM-DD}}
+- 条件: {{条件付き Go の条件、なければ「なし」}}
+- 理由: {{判定の理由}}
 
 ## 引き渡し物
 
