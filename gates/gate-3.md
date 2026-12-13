@@ -4,20 +4,20 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| 入力記録（段階 3） | `docs/03-ui/inputs.md` | 0318d1876eea55ade3c1944d625f3cd43c09bb86 |
-| デザイン指示書 | `docs/03-ui/design-brief.md` | 0318d1876eea55ade3c1944d625f3cd43c09bb86 |
-| 画面仕様 | `docs/03-ui/screens/SCR-1.md` | 0318d1876eea55ade3c1944d625f3cd43c09bb86 |
-| デザイン方針 | `docs/03-ui/design.md` | 0318d1876eea55ade3c1944d625f3cd43c09bb86 |
-| デザイントークン | `docs/03-ui/design.dtcg.json` | 0318d1876eea55ade3c1944d625f3cd43c09bb86 |
-| コンポーネント一覧 | `docs/03-ui/components.md` | 0318d1876eea55ade3c1944d625f3cd43c09bb86 |
-| モックデータ | `docs/03-ui/mock-data/SCR-1.json` | 0318d1876eea55ade3c1944d625f3cd43c09bb86 |
-| 評価結果 | `docs/03-ui/evaluation.md` | 0318d1876eea55ade3c1944d625f3cd43c09bb86 |
-| データ要求一覧 | `docs/03-ui/data-requirements.md` | 0318d1876eea55ade3c1944d625f3cd43c09bb86 |
-| 動くモック | `.` | 0318d1876eea55ade3c1944d625f3cd43c09bb86 |
+| 入力記録（段階 3） | `docs/03-ui/inputs.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
+| デザイン指示書 | `docs/03-ui/design-brief.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
+| 画面仕様 | `docs/03-ui/screens/SCR-1.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
+| デザイン方針 | `docs/03-ui/design.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
+| デザイントークン | `docs/03-ui/design.dtcg.json` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
+| コンポーネント一覧 | `docs/03-ui/components.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
+| モックデータ | `docs/03-ui/mock-data/SCR-1.json` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
+| 評価結果 | `docs/03-ui/evaluation.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
+| データ要求一覧 | `docs/03-ui/data-requirements.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
+| 動くモック | `.` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-13T06:38:56.640Z
+- 実行日時: 2026-12-13T19:23:31.550Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-3.result.json`
@@ -45,21 +45,15 @@
 
 ### AI レビューの所見
 
-段階 3 の成果物（動くモックのコードを含む）の範囲内の所見:
-
-| 重大度 | 場所 | 反する規則か入力か次の段階への影響 | 場所で確かめた事実 |
-|---|---|---|---|
-| 低 | `docs/03-ui/evaluation.md:34`, `:38`, `:40`-`:50` | 評価表の「メモ」列にどちらのカラーモードで確かめたかの記録欄が無いという reviewer の指摘。規則・入力への違反には当たらない | 「カラーモードの切り替え方」（`:34`）は両方のカラーモードで確かめることを定め、評価のしかた（`:38`）は「どちらかのカラーモードで期待する結果にならなければ不充足とし、メモか修正点にそのカラーモードを書く」と定める。評価表（`:40`-`:50`）は 9 件すべて「充足」のため、メモにカラーモードを書く行は無い。3-8 の書く範囲はカラーモードごとの記録列を求めておらず、テンプレートの要件は満たされている。影響は小さい |
-
-範囲外の所見（GATE-3 の判定材料にしない）: reviewer は `src/screens/SCR-1.tsx` の API 接続部と `e2e/steps/` に、画面仕様の「通信のエラー」や構成規約に反する所見（契機ごとの文の出し分け、`part("違反時の表示")` の適用、E2E の共有ステップの置き場と `mockState` の使用、`request` の利用）を挙げた。これらは 6-3・6-4 で書く段階 6 のコードで、段階 3 の成果物（動くモック）の範囲外のため、GATE-3 の所見に載せない。
+指摘なし
 
 ## 人の判定
 
-- 判定: Go
-- 判定者: kokko333
-- 日付: 2026-12-13
-- 条件: なし
-- 理由: 機械チェックは合格（警告 1 件: 見送った修正点。todo2-spec の Issue #12 に依頼済み）。AI レビューの所見は低が 1 件。PR の e2e は合格。評価結果は、評価者が受け入れ条件ごとの確かめを行わずに全件を充足と伝えたもので（所見 P2-121）、ライトモードとダークモードの目視の確かめは行っていない。所有者の方針（2026-12-13: PoC の人の操作と判定は Claude が代行する）に基づく、Claude の代行の判定
+- 判定: {{Go / 条件付き Go / 保留 / No-Go}}
+- 判定者: {{GitHub アカウント}}
+- 日付: {{YYYY-MM-DD}}
+- 条件: {{条件付き Go の条件、なければ「なし」}}
+- 理由: {{判定の理由}}
 
 ## 引き渡し物
 
