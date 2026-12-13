@@ -5,8 +5,9 @@ import type { components } from "../api/schema.d.ts";
 import { TodoForm } from "../components/TodoForm.tsx";
 import { type Todo, TodoList } from "../components/TodoList.tsx";
 import { isMock } from "../mock/data-source.ts";
-import { designVar } from "../mock/design/parts.ts";
+import { designVar, part } from "../mock/design/parts.ts";
 import { MockStatePicker } from "../mock/MockStatePicker.tsx";
+import { failureMessage, request } from "../mock/request.ts";
 import { type MockData, useMockState } from "../mock/useMockState.ts";
 
 /** SCR-1 タスク一覧。モックの起動はモックデータ、API に接続する起動は API で動く */
@@ -21,16 +22,47 @@ type ViewProps = {
   onAdd: (todoTitle: string) => void;
   onComplete: (id: number) => void;
   onDelete: (id: number) => void;
-  errorMessage?: string | null;
+  /** 画面仕様「通信のエラー」の契機ごとの表示（モックの起動では使わない） */
+  listError?: string | null;
+  addError?: string | null;
+  completeError?: string | null;
+  deleteError?: string | null;
 };
 
+/** 通信のエラーの表示（部品の型「違反時の表示」。契機の要素の近くに出す） */
+function ErrorAlert({ message }: { message: string }) {
+  return (
+    <p role="alert" className={part("違反時の表示")} style={{ margin: 0 }}>
+      {message}
+    </p>
+  );
+}
+
 /** 入力領域（タスク名入力・追加操作）と一覧領域（タスク一覧・完了操作・削除操作）を描く */
-function TaskListView({ todos, onAdd, onComplete, onDelete, errorMessage }: ViewProps) {
+function TaskListView({
+  todos,
+  onAdd,
+  onComplete,
+  onDelete,
+  listError,
+  addError,
+  completeError,
+  deleteError,
+}: ViewProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: designVar("space.lg") }}>
-      <TodoForm onAdd={onAdd} />
-      {errorMessage != null && <p role="alert">{errorMessage}</p>}
-      <TodoList todos={todos} onComplete={onComplete} onDelete={onDelete} />
+      {/* 入力領域: タスク名入力・追加操作。追加操作の通信のエラーは追加操作の近くに出す */}
+      <div style={{ display: "flex", flexDirection: "column", gap: designVar("space.sm") }}>
+        <TodoForm onAdd={onAdd} />
+        {addError != null && <ErrorAlert message={addError} />}
+      </div>
+      {/* 一覧領域: タスク一覧・完了操作・削除操作。画面を開く・完了操作・削除操作の通信のエラーをここに出す */}
+      <div style={{ display: "flex", flexDirection: "column", gap: designVar("space.sm") }}>
+        {listError != null && <ErrorAlert message={listError} />}
+        {completeError != null && <ErrorAlert message={completeError} />}
+        {deleteError != null && <ErrorAlert message={deleteError} />}
+        <TodoList todos={todos} onComplete={onComplete} onDelete={onDelete} />
+      </div>
     </div>
   );
 }
@@ -74,9 +106,6 @@ function TaskListScreenMock() {
 /** API が返すタスク（todoId を持つ） */
 type ApiTodo = components["schemas"]["Todo"];
 
-/** 通信に失敗したときに表示する既定のメッセージ（エラー応答の message が無いとき） */
-const FETCH_FAILED_MESSAGE = "通信に失敗しました";
-
 /** API のタスクを、一覧に渡す行（todoId を一覧内の識別子 id にする）に変換する */
 function toRow(todo: ApiTodo): Todo {
   return { id: todo.todoId, todoTitle: todo.todoTitle, todoCompleted: todo.todoCompleted };
@@ -84,27 +113,27 @@ function toRow(todo: ApiTodo): Todo {
 
 function TaskListScreenApi() {
   const [apiTodos, setApiTodos] = useState<readonly ApiTodo[]>([]);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // 画面仕様「通信のエラー」の契機ごとの表示。core の既定の文を failureMessage で作る
+  const [listError, setListError] = useState<string | null>(null);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [completeError, setCompleteError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // DRQ-1 タスク一覧の取得（API-1 GET /todos）を初回の表示で行う
   useEffect(() => {
     let active = true;
     (async () => {
-      try {
-        const { data, error } = await client.GET("/todos");
-        if (!active) {
-          return;
-        }
-        if (error) {
-          setErrorMessage(FETCH_FAILED_MESSAGE);
-          return;
-        }
-        setApiTodos(data);
-      } catch {
-        if (active) {
-          setErrorMessage(FETCH_FAILED_MESSAGE);
-        }
+      const result = await request(() => client.GET("/todos"));
+      if (!active) {
+        return;
       }
+      if (!result.ok) {
+        // 画面を開く: 一覧領域に「タスク一覧を表示できませんでした」を出す
+        setListError(failureMessage("タスク一覧を表示"));
+        return;
+      }
+      setListError(null);
+      setApiTodos(result.data);
     })();
     return () => {
       active = false;
@@ -113,52 +142,45 @@ function TaskListScreenApi() {
 
   // DRQ-2 タスクの作成（API-2 POST /todos）。作成したタスクを一覧の末尾に足す
   async function handleAdd(todoTitle: string) {
-    try {
-      const { data, error } = await client.POST("/todos", { body: { todoTitle } });
-      if (error) {
-        setErrorMessage(error.message);
-        return;
-      }
-      setErrorMessage(null);
-      setApiTodos((todos) => [...todos, data]);
-    } catch {
-      setErrorMessage(FETCH_FAILED_MESSAGE);
+    const result = await request(() => client.POST("/todos", { body: { todoTitle } }));
+    if (!result.ok) {
+      // 追加操作: 追加操作の近くに「タスクを追加できませんでした」を出す
+      setAddError(failureMessage("タスクを追加"));
+      return;
     }
+    setAddError(null);
+    setApiTodos((todos) => [...todos, result.data]);
   }
 
   // DRQ-3 タスクの完了状態の更新（API-3 PATCH /todos/{todoId}）。対象を完了にする
   async function handleComplete(id: number) {
-    try {
-      const { data, error } = await client.PATCH("/todos/{todoId}", {
+    const result = await request(() =>
+      client.PATCH("/todos/{todoId}", {
         params: { path: { todoId: id } },
         body: { todoCompleted: true },
-      });
-      if (error) {
-        setErrorMessage(error.message);
-        return;
-      }
-      setErrorMessage(null);
-      setApiTodos((todos) => todos.map((todo) => (todo.todoId === id ? data : todo)));
-    } catch {
-      setErrorMessage(FETCH_FAILED_MESSAGE);
+      }),
+    );
+    if (!result.ok) {
+      // 完了操作: 完了操作の近くに「タスクを完了にできませんでした」を出す
+      setCompleteError(failureMessage("タスクを完了に"));
+      return;
     }
+    setCompleteError(null);
+    setApiTodos((todos) => todos.map((todo) => (todo.todoId === id ? result.data : todo)));
   }
 
   // DRQ-4 タスクの削除（API-4 DELETE /todos/{todoId}）。対象を一覧から外す
   async function handleDelete(id: number) {
-    try {
-      const { error } = await client.DELETE("/todos/{todoId}", {
-        params: { path: { todoId: id } },
-      });
-      if (error) {
-        setErrorMessage(error.message);
-        return;
-      }
-      setErrorMessage(null);
-      setApiTodos((todos) => todos.filter((todo) => todo.todoId !== id));
-    } catch {
-      setErrorMessage(FETCH_FAILED_MESSAGE);
+    const result = await request(() =>
+      client.DELETE("/todos/{todoId}", { params: { path: { todoId: id } } }),
+    );
+    if (!result.ok) {
+      // 削除操作: 削除操作の近くに「タスクを削除できませんでした」を出す
+      setDeleteError(failureMessage("タスクを削除"));
+      return;
     }
+    setDeleteError(null);
+    setApiTodos((todos) => todos.filter((todo) => todo.todoId !== id));
   }
 
   return (
@@ -167,7 +189,10 @@ function TaskListScreenApi() {
       onAdd={handleAdd}
       onComplete={handleComplete}
       onDelete={handleDelete}
-      errorMessage={errorMessage}
+      listError={listError}
+      addError={addError}
+      completeError={completeError}
+      deleteError={deleteError}
     />
   );
 }
