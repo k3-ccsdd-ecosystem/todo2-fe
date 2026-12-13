@@ -283,28 +283,47 @@ describe("SCR-1 タスク一覧（API）", () => {
     expect(screen.getByText("本を返す")).toBeDefined();
   });
 
-  it("API-1: 一覧の取得に失敗したときエラーを表示する", async () => {
+  // 通信のエラー（画面仕様 SCR-1「通信のエラー」）。契機ごとに、応答が無いときとエラー応答の
+  // 両方で、core の既定の文（failureMessage）を表示することを確かめる。be のエラー応答の message は表示しない
+
+  it("通信のエラー: 画面を開く（応答が無い）", async () => {
     stubApi({
       "GET /todos": () => {
         throw new Error("network");
       },
     });
     render(<TaskListScreen />);
-    expect((await screen.findByRole("alert")).textContent).toBe("通信に失敗しました");
+    expect((await screen.findByRole("alert")).textContent).toBe("タスク一覧を表示できませんでした");
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
-  it("API-1: 一覧の取得がエラー応答のときエラーを表示する", async () => {
+  it("通信のエラー: 画面を開く（エラー応答）", async () => {
     stubApi({
       "GET /todos": () =>
         Response.json({ code: "SERVER_ERROR", message: "サーバのエラー" }, { status: 500 }),
     });
     render(<TaskListScreen />);
-    expect((await screen.findByRole("alert")).textContent).toBe("通信に失敗しました");
+    expect((await screen.findByRole("alert")).textContent).toBe("タスク一覧を表示できませんでした");
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
-  it("API-2: 作成の入力検証の違反の応答を表示する", async () => {
+  it("通信のエラー: 追加操作（応答が無い）", async () => {
+    const user = userEvent.setup();
+    stubApi({
+      ...happyRoutes(),
+      "POST /todos": () => {
+        throw new Error("network");
+      },
+    });
+    render(<TaskListScreen />);
+    await screen.findByText("牛乳を買う");
+    await user.type(screen.getByLabelText("タスク名"), "ゴミを出す");
+    await user.click(screen.getByRole("button", { name: "追加" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("タスクを追加できませんでした");
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  });
+
+  it("通信のエラー: 追加操作（エラー応答）", async () => {
     const user = userEvent.setup();
     stubApi({
       ...happyRoutes(),
@@ -318,11 +337,26 @@ describe("SCR-1 タスク一覧（API）", () => {
     await screen.findByText("牛乳を買う");
     await user.type(screen.getByLabelText("タスク名"), "ゴミを出す");
     await user.click(screen.getByRole("button", { name: "追加" }));
-    expect((await screen.findByRole("alert")).textContent).toBe("タスク名を入力してください");
+    expect((await screen.findByRole("alert")).textContent).toBe("タスクを追加できませんでした");
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
 
-  it("API-3: 更新の対象が無い応答を表示する", async () => {
+  it("通信のエラー: 完了操作（応答が無い）", async () => {
+    const user = userEvent.setup();
+    stubApi({
+      ...happyRoutes(),
+      "PATCH /todos/:id": () => {
+        throw new Error("network");
+      },
+    });
+    render(<TaskListScreen />);
+    await screen.findByText("牛乳を買う");
+    await user.click(completeCheckboxOf("牛乳を買う"));
+    expect((await screen.findByRole("alert")).textContent).toBe("タスクを完了にできませんでした");
+    expect(isCompleted("牛乳を買う")).toBe(false);
+  });
+
+  it("通信のエラー: 完了操作（エラー応答）", async () => {
     const user = userEvent.setup();
     stubApi({
       ...happyRoutes(),
@@ -335,11 +369,26 @@ describe("SCR-1 タスク一覧（API）", () => {
     render(<TaskListScreen />);
     await screen.findByText("牛乳を買う");
     await user.click(completeCheckboxOf("牛乳を買う"));
-    expect((await screen.findByRole("alert")).textContent).toBe("指定されたタスクが見つかりません");
+    expect((await screen.findByRole("alert")).textContent).toBe("タスクを完了にできませんでした");
     expect(isCompleted("牛乳を買う")).toBe(false);
   });
 
-  it("API-4: 削除の対象が無い応答を表示する", async () => {
+  it("通信のエラー: 削除操作（応答が無い）", async () => {
+    const user = userEvent.setup();
+    stubApi({
+      ...happyRoutes(),
+      "DELETE /todos/:id": () => {
+        throw new Error("network");
+      },
+    });
+    render(<TaskListScreen />);
+    await screen.findByText("牛乳を買う");
+    await user.click(deleteButtonOf("牛乳を買う"));
+    expect((await screen.findByRole("alert")).textContent).toBe("タスクを削除できませんでした");
+    expect(screen.getByText("牛乳を買う")).toBeDefined();
+  });
+
+  it("通信のエラー: 削除操作（エラー応答）", async () => {
     const user = userEvent.setup();
     stubApi({
       ...happyRoutes(),
@@ -352,7 +401,7 @@ describe("SCR-1 タスク一覧（API）", () => {
     render(<TaskListScreen />);
     await screen.findByText("牛乳を買う");
     await user.click(deleteButtonOf("牛乳を買う"));
-    expect((await screen.findByRole("alert")).textContent).toBe("指定されたタスクが見つかりません");
+    expect((await screen.findByRole("alert")).textContent).toBe("タスクを削除できませんでした");
     expect(screen.getByText("牛乳を買う")).toBeDefined();
   });
 });
