@@ -33,11 +33,11 @@
 
 ## 人の判定
 
-- 判定: {{Go / 条件付き Go / 保留 / No-Go}}
-- 判定者: {{GitHub アカウント}}
-- 日付: {{YYYY-MM-DD}}
-- 条件: {{条件付き Go の条件、なければ「なし」}}
-- 理由: {{判定の理由}}
+- 判定: Go
+- 判定者: Claude の Fable セッション（所有者 kokko333 の事前承認（2026-12-13）にもとづく代行。所有者本人の判定ではない）
+- 日付: 2026-12-14
+- 条件: なし
+- 理由: CST-5 の変更（https://github.com/k3-ccsdd-ecosystem/todo2-spec/issues/16）を届ける再判定。入力記録の更新に伴い、API の型の生成物を作り直した（https://github.com/k3-ccsdd-ecosystem/todo2-fe/issues/12）。E2E は 9 件すべて合格、機械チェックは合格、AI レビューの所見は低 1 件だけ。Claude の Fable セッションが、所有者 kokko333 の事前承認（2026-12-13）にもとづいて代行した
 
 ## 引き渡し物
 
