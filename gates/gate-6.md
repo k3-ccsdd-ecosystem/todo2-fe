@@ -4,15 +4,15 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| 入力記録（段階 3） | `docs/03-ui/inputs.md` | bf1386905611120c701cf393e2b7fa3e7b6d42ab |
-| 入力記録（段階 6） | `docs/06-integration/inputs.md` | bf1386905611120c701cf393e2b7fa3e7b6d42ab |
-| E2E 結果 | `docs/06-integration/e2e-results.md` | bf1386905611120c701cf393e2b7fa3e7b6d42ab |
-| E2E のステップの定義 | `e2e/steps/` | bf1386905611120c701cf393e2b7fa3e7b6d42ab |
-| 接続済み FE | `src/` | bf1386905611120c701cf393e2b7fa3e7b6d42ab |
+| 入力記録（段階 3） | `docs/03-ui/inputs.md` | 21e4546600db521468cfe3f366f1ff00699fb05e |
+| 入力記録（段階 6） | `docs/06-integration/inputs.md` | 21e4546600db521468cfe3f366f1ff00699fb05e |
+| E2E 結果 | `docs/06-integration/e2e-results.md` | 21e4546600db521468cfe3f366f1ff00699fb05e |
+| E2E のステップの定義 | `e2e/steps/` | 21e4546600db521468cfe3f366f1ff00699fb05e |
+| 接続済み FE | `src/` | 21e4546600db521468cfe3f366f1ff00699fb05e |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-13T20:04:41.886Z
+- 実行日時: 2026-12-14T06:10:29.063Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-6.result.json`
@@ -29,7 +29,7 @@
 
 ### AI レビューの所見
 
-- （中）場所: `src/api/schema.d.ts:3` と `docs/06-integration/inputs.md:7`。反する規則: 構成規約 `CLAUDE.md` の「API の接続（段階 6）」は「生成物の元は、先頭のコメントの `生成元: <リポジトリ> <コミット> <パス>` の行で確かめる（段階 6 の入力記録の 4-5 の行と同じなら作り直さない）」と定め、裏を返せば生成元が異なるなら作り直す。確かめた事実: `schema.d.ts` の生成元コメントは `k3-ccsdd-ecosystem/todo2-be 6232e86cdd74997c3e3d194d346a64b9b3868637 docs/04-api/openapi.yaml`。入力記録の「固定する参照先」の 4-5 openapi.yaml のコミットは `5e6ef1f08f25cd5c966f6d71c70baf2d415d2fb0`（更新履歴では 2026-12-14 に `6232e86…` から `5e6ef1f…` へ更新、理由は spec の issues/16）。生成元は 1 つ前のコミットのまま作り直されていない。ただし `6232e86…` と `5e6ef1f…` の `docs/04-api/openapi.yaml` を `git show` で読み比べると内容は同一で、生成される型に差は無く、単体試験・E2E（9 件）と機械チェックは合格する。実質の影響は、生成元コメントのコミットが入力記録と食い違う追跡性のずれにとどまる。
+- （低）場所: `src/components/TodoForm.tsx:14`。反する規則: 画面仕様 SCR-1「入力検証」（`docs/03-ui/screens/SCR-1.md:49`）は「タスク名を入力せずに追加しようとしたときはタスクを追加しない」で、空白のみの入力を弾くことは明記がない。確かめた事実: `if (todoTitle.trim() === "")` で前後の空白を除いて空のとき `onAdd` を呼ばず送信を止めており、空白のみの入力も弾く。段階 3 のモック実装由来であれば段階 6 の範囲外で、製品の振る舞いへの影響は小さい。
 
 ## 人の判定
 
