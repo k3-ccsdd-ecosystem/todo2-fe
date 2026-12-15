@@ -8,18 +8,18 @@
   "gate": "GATE-6",
   "title": "結合完了",
   "mode": "artifacts",
-  "checkedAt": "2026-12-15T02:00:18.827Z",
-  "commit": "1f30b8cb0ee1c4f4fc66b42037bd6b6057fec14b",
+  "checkedAt": "2026-12-15T07:29:38.263Z",
+  "commit": "6c216259026b8f87345c9f228444b9166952d794",
   "dirty": false,
   "rules": "stage-6.json",
-  "passed": true,
-  "artifactsPassed": true,
+  "passed": false,
+  "artifactsPassed": false,
   "decision": null,
   "summary": {
     "checks": 8,
-    "failed": 0,
+    "failed": 1,
     "skipped": 0,
-    "errors": 0,
+    "errors": 1,
     "warnings": 0
   },
   "checks": [
@@ -44,8 +44,16 @@
       "title": "6-3 API の型",
       "subitem": "6-3",
       "target": "src/api/schema.d.ts",
-      "status": "pass",
-      "findings": []
+      "status": "fail",
+      "findings": [
+        {
+          "code": "generated.source.mismatch",
+          "severity": "error",
+          "message": "src/api/schema.d.ts の生成元「k3-ccsdd-ecosystem/todo2-be 5e6ef1f08f25cd5c966f6d71c70baf2d415d2fb0 docs/04-api/openapi.yaml」が、入力記録の「4-5 openapi.yaml」の行「k3-ccsdd-ecosystem/todo2-be ee0848b87e2ad031c1d866e4ad829e095fb50a6c docs/04-api/openapi.yaml」と違います。生成物を作り直す",
+          "file": "src/api/schema.d.ts",
+          "line": 3
+        }
+      ]
     },
     {
       "id": "artifact:e2e-results",
