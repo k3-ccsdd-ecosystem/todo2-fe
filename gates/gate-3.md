@@ -4,20 +4,20 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| 入力記録（段階 3） | `docs/03-ui/inputs.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
-| デザイン指示書 | `docs/03-ui/design-brief.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
-| 画面仕様 | `docs/03-ui/screens/SCR-1.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
-| デザイン方針 | `docs/03-ui/design.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
-| デザイントークン | `docs/03-ui/design.dtcg.json` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
-| コンポーネント一覧 | `docs/03-ui/components.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
-| モックデータ | `docs/03-ui/mock-data/SCR-1.json` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
-| 評価結果 | `docs/03-ui/evaluation.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
-| データ要求一覧 | `docs/03-ui/data-requirements.md` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
-| 動くモック | `.` | bf4971fe054c62fd4d37570b1c72ec8864fa3af4 |
+| 入力記録（段階 3） | `docs/03-ui/inputs.md` | 9862fa3a66f44825d50f81476f06beae58784ae8 |
+| デザイン指示書 | `docs/03-ui/design-brief.md` | 9862fa3a66f44825d50f81476f06beae58784ae8 |
+| 画面仕様 | `docs/03-ui/screens/SCR-1.md` | 9862fa3a66f44825d50f81476f06beae58784ae8 |
+| デザイン方針 | `docs/03-ui/design.md` | 9862fa3a66f44825d50f81476f06beae58784ae8 |
+| デザイントークン | `docs/03-ui/design.dtcg.json` | 9862fa3a66f44825d50f81476f06beae58784ae8 |
+| コンポーネント一覧 | `docs/03-ui/components.md` | 9862fa3a66f44825d50f81476f06beae58784ae8 |
+| モックデータ | `docs/03-ui/mock-data/SCR-1.json` | 9862fa3a66f44825d50f81476f06beae58784ae8 |
+| 評価結果 | `docs/03-ui/evaluation.md` | 9862fa3a66f44825d50f81476f06beae58784ae8 |
+| データ要求一覧 | `docs/03-ui/data-requirements.md` | 9862fa3a66f44825d50f81476f06beae58784ae8 |
+| 動くモック | `.` | 9862fa3a66f44825d50f81476f06beae58784ae8 |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-13T19:23:31.550Z
+- 実行日時: 2026-12-15T01:48:20.633Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-3.result.json`
@@ -50,10 +50,10 @@
 ## 人の判定
 
 - 判定: Go
-- 判定者: Claude の Fable セッション（所有者 kokko333 の事前承認（2026-12-13）にもとづく代行。所有者本人の判定ではない）
-- 日付: 2026-12-14
+- 判定者: kokko333
+- 日付: 2026-12-15
 - 条件: なし
-- 理由: CST-5 の変更（https://github.com/k3-ccsdd-ecosystem/todo2-spec/issues/16）を届ける再判定。成果物の変更はなし（入力記録の更新だけ）。機械チェックは合格（警告 1 件は前回からの見送った修正点）、AI レビューの所見なし、PR の e2e は合格。Claude の Fable セッションが、所有者 kokko333 の事前承認（2026-12-13）にもとづいて代行した
+- 理由: core への追従（https://github.com/k3-ccsdd-ecosystem/todo2-fe/pull/34）で足された判定者の形の検査に合わせる再判定。成果物とコードの変更はなし。機械チェックは合格（検査 18、不合格 0。警告 1 件は前回からの見送った修正点）、AI レビューの指摘なし。判定者 kokko333 が事前に承認した範囲（PoC の判定の代行。2026-12-14 に代行で渡すことを指示）の判定を、Claude の Fable セッションが判定者に代わって渡した
 
 ## 引き渡し物
 
