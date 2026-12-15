@@ -4,16 +4,16 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| 入力記録（段階 3） | `docs/03-ui/inputs.md` | 1f30b8cb0ee1c4f4fc66b42037bd6b6057fec14b |
-| 入力記録（段階 6） | `docs/06-integration/inputs.md` | 1f30b8cb0ee1c4f4fc66b42037bd6b6057fec14b |
-| API の型 | `src/api/schema.d.ts` | 1f30b8cb0ee1c4f4fc66b42037bd6b6057fec14b |
-| E2E 結果 | `docs/06-integration/e2e-results.md` | 1f30b8cb0ee1c4f4fc66b42037bd6b6057fec14b |
-| E2E のステップの定義 | `e2e/steps/` | 1f30b8cb0ee1c4f4fc66b42037bd6b6057fec14b |
-| 接続済み FE | `src/` | 1f30b8cb0ee1c4f4fc66b42037bd6b6057fec14b |
+| 入力記録（段階 3） | `docs/03-ui/inputs.md` | 9fefa7405fbb08139d42d5749e0d4dc8aa97b577 |
+| 入力記録（段階 6） | `docs/06-integration/inputs.md` | 9fefa7405fbb08139d42d5749e0d4dc8aa97b577 |
+| API の型 | `src/api/schema.d.ts` | 9fefa7405fbb08139d42d5749e0d4dc8aa97b577 |
+| E2E 結果 | `docs/06-integration/e2e-results.md` | 9fefa7405fbb08139d42d5749e0d4dc8aa97b577 |
+| E2E のステップの定義 | `e2e/steps/` | 9fefa7405fbb08139d42d5749e0d4dc8aa97b577 |
+| 接続済み FE | `src/` | 9fefa7405fbb08139d42d5749e0d4dc8aa97b577 |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-15T02:00:18.827Z
+- 実行日時: 2026-12-15T07:52:24.142Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-6.result.json`
@@ -31,7 +31,10 @@
 
 ### AI レビューの所見
 
-指摘なし
+- 重大度: 低
+  - 場所: `src/screens/SCR-1.tsx`（59〜65 行）
+  - 反する規則・入力・影響: 画面仕様 SCR-1「通信のエラー」（`docs/03-ui/screens/SCR-1.md` の 57〜58 行）は、完了操作のエラーを「一覧領域の完了操作の近く」、削除操作のエラーを「一覧領域の削除操作の近く」に出すとする。判定と次の段階への影響はなし
+  - 場所で確かめた事実: `completeError`・`deleteError` の `ErrorAlert` を一覧領域（`div`）の先頭、`TodoList` の前にまとめて描画している。完了操作・削除操作は `TodoList` の各行（`li`）の中にあり、エラー表示はその操作要素の隣ではなく一覧領域の冒頭に出る。操作が行ごとに複数あるため、一覧領域内に置いている点で「一覧領域の…近く」の範囲内に収まる妥当な実装で、製品の振る舞いと次段階に影響しない
 
 ## 人の判定
 
@@ -39,7 +42,7 @@
 - 判定者: kokko333
 - 日付: 2026-12-15
 - 条件: なし
-- 理由: core への追従（https://github.com/k3-ccsdd-ecosystem/todo2-fe/pull/34）で足された判定者の形の検査に合わせる再判定。成果物とコードの変更はなし。機械チェックは合格（検査 8、不合格 0。追従で足された API の型の生成元の検査を含む）、AI レビューの指摘なし。判定者 kokko333 が事前に承認した範囲（PoC の判定の代行。2026-12-14 に代行で渡すことを指示）の判定を、Claude のセッションが判定者に代わって渡した
+- 理由: be の計装の取り込み（todo2-be の PR #28）で be の固定先を更新し、API の型と E2E をやり直した。機械チェックは合格で、AI レビューの所見は重大度 低 の 1 件（今回変えていない成果物）。判定者が事前に承認した範囲の判定を、Claude の Fable セッションが代わって渡した。
 
 ## 引き渡し物
 
