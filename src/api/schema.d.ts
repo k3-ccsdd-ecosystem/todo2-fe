@@ -1,6 +1,6 @@
 /**
  * openapi-typescript で生成した。直接編集せず、npm run generate:api で作り直す
- * 生成元: k3-ccsdd-ecosystem/todo2-be 5e6ef1f08f25cd5c966f6d71c70baf2d415d2fb0 docs/04-api/openapi.yaml
+ * 生成元: k3-ccsdd-ecosystem/todo2-be ee0848b87e2ad031c1d866e4ad829e095fb50a6c docs/04-api/openapi.yaml
  */
 
 export interface paths {
